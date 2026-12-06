@@ -1,6 +1,6 @@
 # examCODE
 
-The dashboard opens on **List, Set & Map**, a Java practice paper with 15 coding exercises. Use **Settings → Other papers** to show more papers on this browser.
+The dashboard opens on **List, Map & Set**, a Java practice paper with 32 coding exercises. Use **Settings → Other papers** to show more papers on this browser.
 
 ## Practice offline
 

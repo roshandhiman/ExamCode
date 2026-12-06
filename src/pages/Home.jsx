@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { Fragment, useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Award, CheckCircle, AlertTriangle, ArrowRight,
   Search, Grid, Code2, HelpCircle, Zap
 } from 'lucide-react';
+import { featuredPaperId } from '../data/listSetMapPaper';
 import { getVisiblePapers, getUserProgress, getActivePaperId, setActivePaperId } from '../data/questions';
 
 export default function Home({ onOpenScorecard }) {
@@ -17,6 +18,7 @@ export default function Home({ onOpenScorecard }) {
   const [showMinimap, setShowMinimap] = useState(true);
 
   const currentPaper = papers.find(p => p.id === activePaperId) || papers[0];
+  const isFeatured = currentPaper.id === featuredPaperId;
 
   useEffect(() => {
     const handleStorage = () => {
@@ -213,7 +215,7 @@ export default function Home({ onOpenScorecard }) {
           alignItems: 'center'
         }}>
           <div>
-            <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>PAPER XP</div>
+            <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>{isFeatured ? 'MARKS' : 'PAPER XP'}</div>
             <div className="pixel-font" style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--accent-primary)' }}>
               {totalEarned} <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>/ {currentPaper.totalMarks}</span>
             </div>
@@ -368,122 +370,126 @@ export default function Home({ onOpenScorecard }) {
           <div className="pixel-box" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
             No questions match this filter. Try resetting your filter or search!
           </div>
-        ) : filteredQuestions.map((q) => {
+        ) : filteredQuestions.map((q, index) => {
           const userState = progress[q.id];
           const isPassed = userState && userState.status === 'passed';
           const isPartial = userState && userState.status === 'partial';
           const marks = userState ? userState.marksEarned : 0;
           const isMcq = q.type === 'mcq';
 
+          const startsSection = isFeatured
+            && q.category !== filteredQuestions[index - 1]?.category;
           return (
-            <div
-              key={q.id}
-              className="question-row"
-              onClick={() => navigate(`/problem/${q.id}`)}
-              style={{
-                display: 'grid',
-                alignItems: 'center',
-                gap: '1rem',
-                cursor: 'pointer',
-                padding: '0.85rem 1.1rem',
-                borderLeft: isPassed
-                  ? '5px solid var(--emerald)'
-                  : (isPartial ? '5px solid var(--accent-primary)' : '5px solid var(--border-color)')
-              }}
-            >
-              {/* Q# & XP */}
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.15rem' }}>
-                <span className="pixel-font" style={{
-                  fontWeight: '700',
-                  fontSize: '1.05rem',
-                  color: isPassed ? 'var(--emerald)' : 'var(--text-primary)'
-                }}>
-                  {q.number}
-                </span>
-                <span className="pixel-font" style={{
-                  fontSize: '0.65rem',
-                  color: q.marks >= 10 ? 'var(--fail)' : 'var(--accent-primary)',
-                  fontWeight: '700',
-                  background: '#0d1018',
-                  border: '1px solid var(--border-color)',
-                  padding: '0.1rem 0.35rem'
-                }}>
-                  +{q.marks} XP
-                </span>
-              </div>
-
-              {/* Title & Meta */}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
+            <Fragment key={q.id}>
+              {startsSection && <h2 className="paper-section-title">{q.category}</h2>}
+              <div
+                className="question-row"
+                onClick={() => navigate(`/problem/${q.id}`)}
+                style={{
+                  display: 'grid',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  cursor: 'pointer',
+                  padding: '0.85rem 1.1rem',
+                  borderLeft: isPassed
+                    ? '5px solid var(--emerald)'
+                    : (isPartial ? '5px solid var(--accent-primary)' : '5px solid var(--border-color)')
+                }}
+              >
+                {/* Q# & XP */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.15rem' }}>
+                  <span className="pixel-font" style={{
+                    fontWeight: '700',
+                    fontSize: '1.05rem',
+                    color: isPassed ? 'var(--emerald)' : 'var(--text-primary)'
+                  }}>
+                    {q.number}
+                  </span>
                   <span className="pixel-font" style={{
                     fontSize: '0.65rem',
-                    padding: '0.12rem 0.4rem',
-                    border: `1px solid ${isMcq ? 'var(--accent-primary)' : 'var(--diamond)'}`,
-                    color: isMcq ? 'var(--accent-primary)' : 'var(--diamond)',
+                    color: q.marks >= 10 ? 'var(--fail)' : 'var(--accent-primary)',
+                    fontWeight: '700',
                     background: '#0d1018',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.2rem'
-                  }}>
-                    {isMcq ? <HelpCircle size={11} /> : <Code2 size={11} />}
-                    {isMcq ? 'MCQ' : 'CODE'}
-                  </span>
-
-                  <h3 style={{ fontSize: '1.02rem', fontWeight: '700', color: '#fff' }}>
-                    {q.title}
-                  </h3>
-
-                  <span className={`difficulty ${q.difficulty.toLowerCase()}`}>
-                    {q.difficulty}
-                  </span>
-
-                  <span className="pixel-font" style={{
-                    fontSize: '0.66rem',
-                    background: '#11141d',
                     border: '1px solid var(--border-color)',
-                    color: 'var(--text-secondary)',
-                    padding: '0.1rem 0.4rem'
+                    padding: '0.1rem 0.35rem'
                   }}>
-                    {q.category}
+                    {isFeatured ? `${q.marks} marks` : `+${q.marks} XP`}
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {q.tagline}
+                {/* Title & Meta */}
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
+                    <span className="pixel-font" style={{
+                      fontSize: '0.65rem',
+                      padding: '0.12rem 0.4rem',
+                      border: `1px solid ${isMcq ? 'var(--accent-primary)' : 'var(--diamond)'}`,
+                      color: isMcq ? 'var(--accent-primary)' : 'var(--diamond)',
+                      background: '#0d1018',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.2rem'
+                    }}>
+                      {isMcq ? <HelpCircle size={11} /> : <Code2 size={11} />}
+                      {isMcq ? 'MCQ' : 'CODE'}
+                    </span>
+
+                    <h3 style={{ fontSize: '1.02rem', fontWeight: '700', color: '#fff' }}>
+                      {q.title}
+                    </h3>
+
+                    <span className={`difficulty ${q.difficulty.toLowerCase()}`}>
+                      {q.difficulty}
+                    </span>
+
+                    <span className="pixel-font" style={{
+                      fontSize: '0.66rem',
+                      background: '#11141d',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-secondary)',
+                      padding: '0.1rem 0.4rem'
+                    }}>
+                      {q.category}
+                    </span>
+                  </div>
+
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {q.tagline}
+                  </div>
+                </div>
+
+                {/* Status */}
+                <div style={{ textAlign: 'right', minWidth: '105px' }}>
+                  {isPassed ? (
+                    <div className="pixel-font" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--emerald)', justifyContent: 'flex-end', fontWeight: '700', fontSize: '0.78rem' }}>
+                      <CheckCircle size={14} /> {marks}/{q.marks}
+                    </div>
+                  ) : isPartial ? (
+                    <div className="pixel-font" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--accent-primary)', justifyContent: 'flex-end', fontWeight: '700', fontSize: '0.78rem' }}>
+                      <AlertTriangle size={14} /> {marks}/{q.marks}
+                    </div>
+                  ) : (
+                    <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>
+                      {isMcq ? '1 CHOICE' : `${q.testcases?.length || 0} TESTS`}
+                    </div>
+                  )}
+                </div>
+
+                {/* Action Button */}
+                <div>
+                  <button
+                    className={`btn ${isPassed ? '' : 'btn-primary'}`}
+                    style={{ padding: '0.4rem 0.75rem', fontSize: '0.72rem', whiteSpace: 'nowrap' }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/problem/${q.id}`);
+                    }}
+                  >
+                    {isPassed ? 'REVIEW' : 'PLAY'} <ArrowRight size={13} />
+                  </button>
                 </div>
               </div>
-
-              {/* Status */}
-              <div style={{ textAlign: 'right', minWidth: '105px' }}>
-                {isPassed ? (
-                  <div className="pixel-font" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--emerald)', justifyContent: 'flex-end', fontWeight: '700', fontSize: '0.78rem' }}>
-                    <CheckCircle size={14} /> {marks}/{q.marks}
-                  </div>
-                ) : isPartial ? (
-                  <div className="pixel-font" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--accent-primary)', justifyContent: 'flex-end', fontWeight: '700', fontSize: '0.78rem' }}>
-                    <AlertTriangle size={14} /> {marks}/{q.marks}
-                  </div>
-                ) : (
-                  <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>
-                    {isMcq ? '1 CHOICE' : `${q.testcases?.length || 0} TESTS`}
-                  </div>
-                )}
-              </div>
-
-              {/* Action Button */}
-              <div>
-                <button
-                  className={`btn ${isPassed ? '' : 'btn-primary'}`}
-                  style={{ padding: '0.4rem 0.75rem', fontSize: '0.72rem', whiteSpace: 'nowrap' }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/problem/${q.id}`);
-                  }}
-                >
-                  {isPassed ? 'REVIEW' : 'PLAY'} <ArrowRight size={13} />
-                </button>
-              </div>
-            </div>
+            </Fragment>
           );
         })}
       </div>

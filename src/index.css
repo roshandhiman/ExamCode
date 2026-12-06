@@ -487,3 +487,14 @@ button {
 }
 
 .problem-right.is-fullscreen { position: fixed; inset: 0; z-index: 99999; height: 100dvh; }
+
+.paper-section-title {
+  margin: 0.85rem 0 0.1rem;
+  font-size: 1.15rem;
+  color: var(--emerald);
+}
+
+.question-spec { margin-bottom: 1.5rem; }
+.question-spec h3 { margin-top: 1rem; font-size: 0.95rem; }
+.question-spec p { margin-top: 0.35rem; color: var(--text-secondary); line-height: 1.6; }
+.question-spec pre { overflow-wrap: anywhere; }

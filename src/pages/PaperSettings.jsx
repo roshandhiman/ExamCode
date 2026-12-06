@@ -16,7 +16,7 @@ export default function PaperSettings() {
     <section className="container paper-settings">
       <Link to="/" className="btn">← Dashboard</Link>
       <h1>Paper settings</h1>
-      <p>List, Set &amp; Map is always on your dashboard. Choose which other papers to show on this device.</p>
+      <p>List, Map &amp; Set is always on your dashboard. Choose which other papers to show on this device.</p>
       <div className="settings-actions">
         <button className="btn" onClick={() => update(papers.map(p => p.id))}>Show all</button>
         <button className="btn" onClick={() => update([])}>Hide all others</button>

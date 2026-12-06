@@ -751,17 +751,19 @@ function QuestionWorkspace({ questionId }) {
             </span>
           </div>
 
-          <div style={{ 
-            background: 'rgba(255, 255, 255, 0.04)', 
-            border: '1px solid var(--border-color)', 
-            borderRadius: '6px', 
-            padding: '0.6rem 0.9rem',
-            fontSize: '0.92rem',
-            color: 'var(--text-secondary)',
-            fontWeight: '500'
-          }}>
-            {question.tagline}
-          </div>
+          {!question.inputFormat && (
+            <div style={{
+              background: 'rgba(255, 255, 255, 0.04)',
+              border: '1px solid var(--border-color)',
+              borderRadius: '6px',
+              padding: '0.6rem 0.9rem',
+              fontSize: '0.92rem',
+              color: 'var(--text-secondary)',
+              fontWeight: '500'
+            }}>
+              {question.tagline}
+            </div>
+          )}
         </div>
 
         {/* Problem Statement */}
@@ -784,26 +786,25 @@ function QuestionWorkspace({ questionId }) {
           </div>
         </div>
 
-        {/* Sample Input */}
-        <div style={{ marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-            <h3 style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Sample Input</h3>
+        {question.inputFormat && (
+          <div className="question-spec">
+            <h3>Function Specification</h3>
+            <pre className="pre-formatted">{question.methodSignature}</pre>
+            <h3>Input Format</h3>
+            <p>{question.inputFormat}</p>
+            <h3>Output Format</h3>
+            <p>{question.outputFormat}</p>
           </div>
-          <div className="pre-formatted">{question.sampleInput}</div>
-        </div>
+        )}
 
-        {/* Sample Output */}
-        <div style={{ marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-            <h3 style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Sample Output</h3>
-          </div>
-          <div className="pre-formatted">{question.sampleOutput}</div>
-        </div>
-
-        {/* Constraints */}
-        <div style={{ marginBottom: '1.5rem' }}>
-          <h3 style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>Constraints</h3>
-          <div className="pre-formatted" style={{ fontSize: '0.85rem' }}>{question.constraints}</div>
+        <div className="question-spec">
+          <h3>Constraints</h3>
+          <pre className="pre-formatted">{question.constraints}</pre>
+          <h3>Sample Input</h3>
+          <pre className="pre-formatted">{question.sampleInput}</pre>
+          <h3>Sample Output</h3>
+          <pre className="pre-formatted">{question.sampleOutput}</pre>
+          {question.sampleExplanation && <p>{question.sampleExplanation}</p>}
         </div>
 
         {/* Test Cases Count Information */}
