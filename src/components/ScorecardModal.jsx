@@ -20,44 +20,40 @@ export default function ScorecardModal({ onClose }) {
     const p = progress[q.id];
     if (p) {
       totalEarned += (p.marksEarned || 0);
-      if (p.status === 'passed') {
-        fullSolvedCount++;
-      } else if (p.status === 'partial') {
-        partialSolvedCount++;
-      } else {
-        unattemptedCount++;
-      }
+      if (p.status === 'passed') fullSolvedCount++;
+      else if (p.status === 'partial') partialSolvedCount++;
+      else unattemptedCount++;
     } else {
       unattemptedCount++;
     }
   });
 
-  const percentage = Math.round((totalEarned / paper.totalMarks) * 100);
+  const percentage = paper.totalMarks > 0 ? Math.round((totalEarned / paper.totalMarks) * 100) : 0;
 
   let grade = 'C';
-  let gradeBadge = 'Needs Revision';
+  let gradeBadge = 'Keep Grinding';
   let gradeColor = 'var(--fail)';
 
   if (percentage >= 85) {
-    grade = 'A+';
-    gradeBadge = 'Outstanding • End Term Ready! 🔥';
-    gradeColor = 'var(--success)';
+    grade = 'S+';
+    gradeBadge = 'Netherite Tier • Exam Ready!';
+    gradeColor = 'var(--emerald)';
   } else if (percentage >= 70) {
     grade = 'A';
-    gradeBadge = 'Very Good • Strong Foundation ✨';
-    gradeColor = '#22c55e';
+    gradeBadge = 'Diamond Tier • Strong Hold';
+    gradeColor = 'var(--diamond)';
   } else if (percentage >= 50) {
     grade = 'B';
-    gradeBadge = 'Good Progress • Focus on Edge Cases 💡';
+    gradeBadge = 'Gold Tier • Check Edge Cases';
     gradeColor = 'var(--accent-primary)';
   } else if (percentage >= 35) {
     grade = 'C';
-    gradeBadge = 'Passing • Keep Practicing 📚';
+    gradeBadge = 'Stone Tier • Keep Practicing';
     gradeColor = '#f59e0b';
   }
 
   const handleReset = () => {
-    if (window.confirm("Are you sure you want to reset all test progress for this paper? All submitted code will be cleared.")) {
+    if (window.confirm("Reset all saved quest progress? Submitted code and scores will be cleared.")) {
       resetAllProgress();
       window.location.reload();
     }
@@ -70,113 +66,111 @@ export default function ScorecardModal({ onClose }) {
 
   return createPortal(
     <div className="modal-overlay" onClick={onClose}>
-      <div 
-        className="modal-card scorecard-modal" 
+      <div
+        className="modal-card pixel-grass-top scorecard-modal"
         onClick={e => e.stopPropagation()}
-        style={{ maxWidth: '850px', width: '92%', maxHeight: '90vh', overflowY: 'auto', textAlign: 'left', padding: '2rem' }}
+        style={{ maxWidth: '860px', width: '94%', maxHeight: '90vh', overflowY: 'auto', textAlign: 'left', padding: '1.6rem' }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid var(--border-color)', paddingBottom: '0.9rem', marginBottom: '1.2rem' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.3rem' }}>
-              <Award size={24} color="var(--accent-primary)" />
-              <h2 style={{ fontSize: '1.5rem', fontWeight: '700' }}>{paper.title} — Official Scorecard</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.25rem' }}>
+              <Award size={20} color="var(--accent-primary)" />
+              <h2 className="pixel-font" style={{ fontSize: '1.15rem', fontWeight: '700' }}>
+                {paper.title} — SCORECARD
+              </h2>
             </div>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              {paper.subtitle} • Exam Preparation
-            </p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{paper.subtitle}</p>
           </div>
-          <button className="btn" onClick={onClose} style={{ padding: '0.3rem 0.6rem' }}>
-            <X size={18} />
+          <button className="btn" onClick={onClose} style={{ padding: '0.3rem 0.55rem' }}>
+            <X size={16} />
           </button>
         </div>
 
         {/* Hero Score Card */}
-        <div style={{ 
-          background: 'linear-gradient(135deg, rgba(255, 161, 22, 0.12) 0%, rgba(38, 38, 38, 0.9) 100%)',
-          border: '1px solid var(--accent-primary)',
-          borderRadius: '12px',
-          padding: '1.5rem',
+        <div className="pixel-box" style={{
+          background: '#11141d',
+          borderColor: 'var(--accent-primary)',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '1.5rem',
-          marginBottom: '2rem'
+          gap: '1rem',
+          marginBottom: '1.2rem'
         }}>
-          <div>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: '600' }}>
-              Total Score Obtained
+          <div style={{ flex: 1, minWidth: '220px' }}>
+            <span className="pixel-font" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+              XP EARNED
             </span>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.3rem' }}>
-              <span style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--accent-primary)', lineHeight: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.25rem', marginBottom: '0.5rem' }}>
+              <span className="pixel-font" style={{ fontSize: '2.1rem', fontWeight: '700', color: 'var(--accent-primary)', lineHeight: 1 }}>
                 {totalEarned}
               </span>
-              <span style={{ fontSize: '1.4rem', color: 'var(--text-muted)' }}>
-                / {paper.totalMarks} Marks
-              </span>
-              <span style={{ 
-                marginLeft: '1rem', 
-                backgroundColor: 'rgba(255, 255, 255, 0.1)', 
-                padding: '0.3rem 0.8rem', 
-                borderRadius: '999px',
-                fontSize: '1rem',
-                fontWeight: '700',
-                color: '#fff'
+              <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/ {paper.totalMarks} XP</span>
+              <span className="pixel-font" style={{
+                marginLeft: '0.5rem',
+                backgroundColor: '#252c42',
+                border: '1px solid var(--border-color)',
+                padding: '0.15rem 0.5rem',
+                fontSize: '0.82rem',
+                color: 'var(--emerald)'
               }}>
                 {percentage}%
               </span>
             </div>
+            <div className="xp-bar-track">
+              <div className="xp-bar-fill" style={{ width: `${percentage}%` }} />
+            </div>
           </div>
 
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>Performance Grade</div>
-            <div style={{ fontSize: '2rem', fontWeight: '800', color: gradeColor }}>
-              Grade {grade}
+            <div className="pixel-font" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>RANK</div>
+            <div className="pixel-font" style={{ fontSize: '1.7rem', fontWeight: '700', color: gradeColor }}>
+              TIER {grade}
             </div>
-            <div style={{ fontSize: '0.85rem', color: gradeColor, fontWeight: '600' }}>
-              {gradeBadge}
-            </div>
+            <div style={{ fontSize: '0.82rem', color: gradeColor, fontWeight: '600' }}>{gradeBadge}</div>
           </div>
         </div>
 
         {/* Metrics Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-          <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Total Questions</div>
-            <div style={{ fontSize: '1.6rem', fontWeight: '700', marginTop: '0.2rem' }}>{paper.questions.length}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.8rem', marginBottom: '1.3rem' }}>
+          <div className="pixel-box" style={{ padding: '0.8rem', textAlign: 'center' }}>
+            <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>TOTAL QUESTS</div>
+            <div className="pixel-font" style={{ fontSize: '1.4rem', fontWeight: '700', marginTop: '0.2rem' }}>{paper.questions.length}</div>
           </div>
-          <div className="card" style={{ padding: '1rem', textAlign: 'center', borderColor: 'rgba(0, 184, 163, 0.4)' }}>
-            <div style={{ color: 'var(--success)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem' }}>
-              <CheckCircle2 size={14} /> Full Marks
+          <div className="pixel-box" style={{ padding: '0.8rem', textAlign: 'center', borderColor: 'var(--emerald)' }}>
+            <div className="pixel-font" style={{ color: 'var(--emerald)', fontSize: '0.68rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem' }}>
+              <CheckCircle2 size={13} /> CLEARED
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: '700', color: 'var(--success)', marginTop: '0.2rem' }}>{fullSolvedCount}</div>
+            <div className="pixel-font" style={{ fontSize: '1.4rem', fontWeight: '700', color: 'var(--emerald)', marginTop: '0.2rem' }}>{fullSolvedCount}</div>
           </div>
-          <div className="card" style={{ padding: '1rem', textAlign: 'center', borderColor: 'rgba(245, 158, 11, 0.4)' }}>
-            <div style={{ color: '#f59e0b', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem' }}>
-              <AlertCircle size={14} /> Partial Solved
+          <div className="pixel-box" style={{ padding: '0.8rem', textAlign: 'center', borderColor: 'var(--accent-primary)' }}>
+            <div className="pixel-font" style={{ color: 'var(--accent-primary)', fontSize: '0.68rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem' }}>
+              <AlertCircle size={13} /> PARTIAL
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: '700', color: '#f59e0b', marginTop: '0.2rem' }}>{partialSolvedCount}</div>
+            <div className="pixel-font" style={{ fontSize: '1.4rem', fontWeight: '700', color: 'var(--accent-primary)', marginTop: '0.2rem' }}>{partialSolvedCount}</div>
           </div>
-          <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem' }}>
-              <HelpCircle size={14} /> Unattempted
+          <div className="pixel-box" style={{ padding: '0.8rem', textAlign: 'center' }}>
+            <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.68rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem' }}>
+              <HelpCircle size={13} /> PENDING
             </div>
-            <div style={{ fontSize: '1.6rem', fontWeight: '700', color: 'var(--text-muted)', marginTop: '0.2rem' }}>{unattemptedCount}</div>
+            <div className="pixel-font" style={{ fontSize: '1.4rem', fontWeight: '700', color: 'var(--text-muted)', marginTop: '0.2rem' }}>{unattemptedCount}</div>
           </div>
         </div>
 
-        {/* Detailed Question Breakdown Table */}
-        <h3 style={{ fontSize: '1.1rem', marginBottom: '0.8rem', fontWeight: '600' }}>Question Breakdown</h3>
-        <div style={{ border: '1px solid var(--border-color)', borderRadius: '8px', overflow: 'hidden', marginBottom: '1.5rem' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+        {/* Question Breakdown Table */}
+        <h3 className="pixel-font" style={{ fontSize: '0.88rem', marginBottom: '0.6rem', color: 'var(--text-secondary)' }}>
+          QUEST BREAKDOWN
+        </h3>
+        <div style={{ border: '2px solid var(--border-color)', overflowX: 'auto', marginBottom: '1.3rem' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
             <thead>
-              <tr style={{ background: '#1c1c1c', borderBottom: '1px solid var(--border-color)', textAlign: 'left', color: 'var(--text-muted)' }}>
-                <th style={{ padding: '0.75rem 1rem' }}>Q#</th>
-                <th style={{ padding: '0.75rem 1rem' }}>Title</th>
-                <th style={{ padding: '0.75rem 1rem' }}>Category</th>
-                <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Test Cases</th>
-                <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Score</th>
-                <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>Action</th>
+              <tr className="pixel-font" style={{ background: '#11141d', borderBottom: '2px solid var(--border-color)', textAlign: 'left', color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+                <th style={{ padding: '0.65rem 0.8rem' }}>Q#</th>
+                <th style={{ padding: '0.65rem 0.8rem' }}>QUEST</th>
+                <th style={{ padding: '0.65rem 0.8rem' }}>TOPIC</th>
+                <th style={{ padding: '0.65rem 0.8rem', textAlign: 'center' }}>TESTS</th>
+                <th style={{ padding: '0.65rem 0.8rem', textAlign: 'center' }}>XP</th>
+                <th style={{ padding: '0.65rem 0.8rem', textAlign: 'right' }}>GO</th>
               </tr>
             </thead>
             <tbody>
@@ -188,47 +182,31 @@ export default function ScorecardModal({ onClose }) {
                 const totalCount = q.testcases ? q.testcases.length : 1;
 
                 return (
-                  <tr 
+                  <tr
                     key={q.id}
-                    style={{ 
+                    style={{
                       borderBottom: '1px solid var(--border-color)',
-                      backgroundColor: status === 'passed' ? 'rgba(0, 184, 163, 0.03)' : 'transparent',
-                      transition: 'background 0.15s'
+                      backgroundColor: status === 'passed' ? 'rgba(56, 217, 85, 0.05)' : 'transparent'
                     }}
                   >
-                    <td style={{ padding: '0.75rem 1rem', fontWeight: '700', color: 'var(--text-muted)' }}>
+                    <td className="pixel-font" style={{ padding: '0.6rem 0.8rem', fontWeight: '700', color: 'var(--text-muted)' }}>
                       {q.number}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', fontWeight: '600' }}>
-                      {q.title}
-                    </td>
-                    <td style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>
-                      <span style={{ 
-                        background: 'rgba(255,255,255,0.06)', 
-                        padding: '0.2rem 0.5rem', 
-                        borderRadius: '4px',
-                        fontSize: '0.8rem'
-                      }}>
+                    <td style={{ padding: '0.6rem 0.8rem', fontWeight: '600' }}>{q.title}</td>
+                    <td style={{ padding: '0.6rem 0.8rem' }}>
+                      <span className="pixel-font" style={{ background: '#11141d', border: '1px solid var(--border-color)', padding: '0.15rem 0.4rem', fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
                         {q.category}
                       </span>
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', textAlign: 'center', color: status === 'passed' ? 'var(--success)' : 'var(--text-muted)' }}>
-                      {p ? `${passedCount} / ${totalCount}` : '—'}
+                    <td className="pixel-font" style={{ padding: '0.6rem 0.8rem', textAlign: 'center', fontSize: '0.76rem', color: status === 'passed' ? 'var(--emerald)' : 'var(--text-muted)' }}>
+                      {p ? `${passedCount}/${totalCount}` : '—'}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: '700' }}>
-                      <span style={{ 
-                        color: status === 'passed' ? 'var(--success)' : (status === 'partial' ? '#f59e0b' : 'var(--text-muted)')
-                      }}>
-                        {marksEarned} / {q.marks}
-                      </span>
+                    <td className="pixel-font" style={{ padding: '0.6rem 0.8rem', textAlign: 'center', fontWeight: '700', fontSize: '0.78rem', color: status === 'passed' ? 'var(--emerald)' : (status === 'partial' ? 'var(--accent-primary)' : 'var(--text-muted)') }}>
+                      {marksEarned}/{q.marks}
                     </td>
-                    <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
-                      <button 
-                        onClick={() => goToQuestion(q.id)}
-                        className="btn"
-                        style={{ padding: '0.25rem 0.6rem', fontSize: '0.8rem' }}
-                      >
-                        {status === 'passed' ? 'Review' : 'Solve'} <ArrowRight size={13} />
+                    <td style={{ padding: '0.6rem 0.8rem', textAlign: 'right' }}>
+                      <button onClick={() => goToQuestion(q.id)} className="btn" style={{ padding: '0.25rem 0.55rem', fontSize: '0.68rem' }}>
+                        {status === 'passed' ? 'REVIEW' : 'PLAY'} <ArrowRight size={12} />
                       </button>
                     </td>
                   </tr>
@@ -238,21 +216,12 @@ export default function ScorecardModal({ onClose }) {
           </table>
         </div>
 
-        {/* Footer Actions */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '1.2rem' }}>
-          <button 
-            onClick={handleReset} 
-            className="btn" 
-            style={{ color: 'var(--fail)', borderColor: 'rgba(239, 71, 67, 0.4)', fontSize: '0.85rem' }}
-          >
-            <RotateCcw size={14} /> Reset Test Progress
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '2px solid var(--border-color)', paddingTop: '1rem', flexWrap: 'wrap', gap: '0.6rem' }}>
+          <button onClick={handleReset} className="btn" style={{ color: 'var(--fail)', borderColor: 'var(--fail)', fontSize: '0.74rem' }}>
+            <RotateCcw size={13} /> RESET PROGRESS
           </button>
-          <button 
-            onClick={onClose} 
-            className="btn btn-primary"
-            style={{ minWidth: '120px', justifyContent: 'center' }}
-          >
-            Close Scorecard
+          <button onClick={onClose} className="btn btn-primary" style={{ minWidth: '130px', justifyContent: 'center' }}>
+            CLOSE
           </button>
         </div>
       </div>

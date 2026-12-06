@@ -1,4 +1,9 @@
+import { collectionsPaper } from './collectionsPaper.js';
+import { threadsPaper } from './threadsPaper.js';
+
 export const practiceTestPapers = [
+collectionsPaper,
+threadsPaper,
 {
   "id": "mix-paper",
   "day": "Day 6",
@@ -5904,7 +5909,7 @@ Invalid Marks: xyz`,
 
 // Active Paper Helper
 export const getActivePaperId = () => {
-  return localStorage.getItem('active_paper_id') || 'mix-paper';
+  return localStorage.getItem('active_paper_id') || 'collections-paper';
 };
 
 export const setActivePaperId = (paperId) => {
@@ -5912,7 +5917,7 @@ export const setActivePaperId = (paperId) => {
 };
 
 // Practice Papers helpers
-const PAPERS_DATA_VERSION = 'v8_mix_paper_added';
+const PAPERS_DATA_VERSION = 'v9_collections_threads_pixel';
 
 export const getPracticePapers = () => {
   const currentVer = localStorage.getItem('practice_papers_version');

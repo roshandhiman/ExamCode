@@ -56,6 +56,44 @@ export default function Problem() {
     return (question && question.type === 'mcq') ? (progress[question?.id]?.userCode || null) : null;
   });
 
+  // Keyboard shortcuts for fast MCQ navigation (1-4 / A-D select, Left/Right prev/next)
+  useEffect(() => {
+    if (!question || question.type !== 'mcq') return;
+    const papersList = getPracticePapers();
+    const curPaper = papersList.find(p => p.questions.some(item => item.id === question.id)) || papersList[0];
+    const qList = curPaper.questions;
+    const idx = qList.findIndex(q => q.id === question.id);
+    const prevQ = idx > 0 ? qList[idx - 1] : null;
+    const nextQ = idx < qList.length - 1 ? qList[idx + 1] : null;
+
+    const onKeyDown = (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' && nextQ) {
+        navigate(`/problem/${nextQ.id}`);
+      } else if (e.key === 'ArrowLeft' && prevQ) {
+        navigate(`/problem/${prevQ.id}`);
+      } else if (['1', '2', '3', '4', 'a', 'b', 'c', 'd', 'A', 'B', 'C', 'D'].includes(e.key)) {
+        const map = { '1': 0, 'a': 0, 'A': 0, '2': 1, 'b': 1, 'B': 1, '3': 2, 'c': 2, 'C': 2, '4': 3, 'd': 3, 'D': 3 };
+        const opt = question.options?.[map[e.key]];
+        if (opt) {
+          setSelectedMcqOption(opt);
+          const isCorrect = opt === question.correctAnswer;
+          saveQuestionProgress(question.id, {
+            userCode: opt,
+            marksEarned: isCorrect ? question.marks : 0,
+            totalMarks: question.marks,
+            passedCount: isCorrect ? 1 : 0,
+            totalCount: 1,
+            status: isCorrect ? 'passed' : 'failed'
+          });
+          window.dispatchEvent(new Event('storage'));
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [question, navigate]);
+
   // Initial code getter
   const getInitialCode = () => {
     if (!question) return '        ';
@@ -481,6 +519,9 @@ export default function Problem() {
     const selectedOption = selectedMcqOption;
     const isSubmitted = selectedOption !== null && selectedOption !== undefined;
     const isCorrectAnswer = selectedOption === question.correctAnswer;
+    const progressMap = getUserProgress();
+    const solvedInPaper = currentQuestions.filter(q => progressMap[q.id]?.status === 'passed').length;
+    const letters = ['A', 'B', 'C', 'D'];
 
     const handleMcqSelect = (option) => {
       setSelectedMcqOption(option);
@@ -501,59 +542,77 @@ export default function Problem() {
     };
 
     return (
-      <div className="container" style={{ flex: 1, paddingTop: '1.5rem', paddingBottom: '3rem', maxWidth: '1200px' }}>
-        {/* Navigation & Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <Link to="/" className="btn" style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}>
-            <ChevronLeft size={16} /> All Questions
+      <div className="container" style={{ flex: 1, paddingTop: '1.2rem', paddingBottom: '3rem', maxWidth: '1180px' }}>
+        {/* Navigation & Quest Bar */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem', flexWrap: 'wrap', gap: '0.6rem' }}>
+          <Link to="/" className="btn" style={{ padding: '0.4rem 0.8rem', fontSize: '0.75rem' }}>
+            <ChevronLeft size={15} /> Quest Board
           </Link>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button 
-              className="btn" 
-              disabled={!prevQuestion} 
+
+          <div className="pixel-font" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+            <span>QUEST <strong style={{ color: 'var(--accent-primary)' }}>{currentIndex + 1}</strong> / {currentQuestions.length}</span>
+            <span style={{ color: 'var(--emerald)' }}>{solvedInPaper} CLEARED</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.66rem' }}>[1-4 / A-D] Pick • [←/→] Move</span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '0.45rem' }}>
+            <button
+              className="btn"
+              disabled={!prevQuestion}
               onClick={() => prevQuestion && navigate(`/problem/${prevQuestion.id}`)}
-              style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}
+              style={{ padding: '0.4rem 0.8rem', fontSize: '0.75rem' }}
             >
-              <ChevronLeft size={16} /> Prev
+              <ChevronLeft size={15} /> Prev
             </button>
-            <button 
-              className="btn" 
-              disabled={!nextQuestion} 
+            <button
+              className="btn btn-emerald"
+              disabled={!nextQuestion}
               onClick={() => nextQuestion && navigate(`/problem/${nextQuestion.id}`)}
-              style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}
+              style={{ padding: '0.4rem 0.8rem', fontSize: '0.75rem' }}
             >
-              Next <ChevronRight size={16} />
+              Next <ChevronRight size={15} />
             </button>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1.5rem' }}>
+        {/* Mini XP Progress Bar across paper */}
+        <div className="xp-bar-track" style={{ marginBottom: '1rem', height: '8px' }}>
+          <div className="xp-bar-fill" style={{ width: `${Math.round((solvedInPaper / currentQuestions.length) * 100)}%` }} />
+        </div>
+
+        <div className="mcq-grid" style={{ display: 'grid', gridTemplateColumns: '1.15fr 1fr', gap: '1.2rem', alignItems: 'start' }}>
           {/* Left Panel: MCQ Details */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1.8rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-              <span style={{ background: '#ffa116', color: '#000', fontWeight: '800', fontSize: '0.75rem', padding: '0.25rem 0.6rem', borderRadius: '4px', textTransform: 'uppercase' }}>
-                MCQ
+          <div className="pixel-box pixel-grass-top" style={{ padding: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem', flexWrap: 'wrap' }}>
+              <span className="pixel-font" style={{ background: 'var(--accent-primary)', color: '#111', fontWeight: '700', fontSize: '0.7rem', padding: '0.2rem 0.5rem' }}>
+                {question.number} • MCQ
               </span>
-              <h2 style={{ fontSize: '1.4rem', fontWeight: '700', color: 'var(--text-primary)', margin: 0 }}>
-                {question.title} ({question.marks} Marks)
-              </h2>
+              <span className={`difficulty ${question.difficulty.toLowerCase()}`}>{question.difficulty}</span>
+              <span className="pixel-font" style={{ background: '#0d1018', border: '1px solid var(--border-color)', color: 'var(--diamond)', fontSize: '0.68rem', padding: '0.18rem 0.45rem' }}>
+                {question.category}
+              </span>
+              <span className="pixel-font" style={{ marginLeft: 'auto', color: 'var(--emerald)', fontSize: '0.75rem', fontWeight: '700' }}>
+                +{question.marks} XP
+              </span>
             </div>
 
-            <div style={{ fontSize: '1.05rem', color: 'var(--text-primary)', lineHeight: 1.6, marginBottom: '1.2rem', fontWeight: '500' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#fff', marginBottom: '0.75rem' }}>
+              {question.title}
+            </h2>
+
+            <div style={{ fontSize: '1.02rem', color: 'var(--text-primary)', lineHeight: 1.6, marginBottom: '1rem' }}>
               {question.statement}
             </div>
 
             {question.codeSnippet && (
-              <pre style={{ 
-                background: '#161618', 
-                border: '1px solid var(--border-color)', 
-                borderRadius: '8px', 
-                padding: '1.2rem', 
-                color: '#f8f8f2', 
-                fontSize: '0.92rem', 
-                fontFamily: "'Fira Code', monospace",
+              <pre className="pre-formatted" style={{
+                background: '#090b10',
+                border: '2px solid var(--border-color)',
+                padding: '1rem',
+                color: '#f8fafc',
+                fontSize: '0.9rem',
                 overflowX: 'auto',
-                marginBottom: '1.2rem',
+                marginBottom: '1rem',
                 lineHeight: 1.5
               }}>
                 <code>{question.codeSnippet}</code>
@@ -561,54 +620,60 @@ export default function Problem() {
             )}
 
             {isSubmitted && (
-              <div style={{
-                marginTop: '1.5rem',
-                padding: '1rem 1.2rem',
-                borderRadius: '8px',
-                background: isCorrectAnswer ? 'rgba(46, 204, 113, 0.12)' : 'rgba(231, 76, 60, 0.12)',
-                border: `1px solid ${isCorrectAnswer ? '#2ecc71' : '#e74c3c'}`,
-                color: isCorrectAnswer ? '#2ecc71' : '#e74c3c',
-                fontWeight: '600',
-                fontSize: '0.95rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem'
-              }}>
-                {isCorrectAnswer ? <CheckCircle size={20} /> : <XCircle size={20} />}
-                {isCorrectAnswer ? '🎉 Correct Answer! (+1 Mark)' : '❌ Incorrect Answer (0 Marks)'}
+              <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <div className={`status-banner ${isCorrectAnswer ? 'accepted' : 'wrong'}`} style={{ marginBottom: 0 }}>
+                  {isCorrectAnswer ? <CheckCircle size={18} /> : <XCircle size={18} />}
+                  {isCorrectAnswer ? `QUEST CLEARED! +${question.marks} XP` : 'WRONG ANSWER — CHECK EXPLANATION'}
+                </div>
+
+                {question.explanation && (
+                  <div style={{
+                    background: '#0d1018',
+                    border: '2px solid var(--diamond)',
+                    padding: '0.85rem 1rem',
+                    fontSize: '0.9rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.5
+                  }}>
+                    <div className="pixel-font" style={{ fontSize: '0.7rem', color: 'var(--diamond)', marginBottom: '0.3rem', fontWeight: '700' }}>
+                      CONCEPT KEY
+                    </div>
+                    {question.explanation}
+                  </div>
+                )}
               </div>
             )}
           </div>
 
-          {/* Right Panel: Options */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1.8rem' }}>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '1.2rem' }}>
-              Choose any one
+          {/* Right Panel: Pixel Options */}
+          <div className="pixel-box" style={{ padding: '1.5rem' }}>
+            <h3 className="pixel-font" style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+              SELECT ONE OPTION (1–4)
             </h3>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               {question.options.map((opt, idx) => {
                 const isSelected = selectedOption === opt;
                 const isCorrectOpt = opt === question.correctAnswer;
-                
+
                 let borderColor = 'var(--border-color)';
-                let bg = 'rgba(255, 255, 255, 0.02)';
-                
+                let bg = '#121622';
+
                 if (isSubmitted) {
                   if (isCorrectOpt) {
-                    borderColor = '#2ecc71';
-                    bg = 'rgba(46, 204, 113, 0.12)';
+                    borderColor = 'var(--emerald)';
+                    bg = 'rgba(56, 217, 85, 0.14)';
                   } else if (isSelected && !isCorrectOpt) {
-                    borderColor = '#e74c3c';
-                    bg = 'rgba(231, 76, 60, 0.12)';
+                    borderColor = 'var(--fail)';
+                    bg = 'rgba(239, 68, 68, 0.14)';
                   }
                 } else if (isSelected) {
                   borderColor = 'var(--accent-primary)';
-                  bg = 'rgba(255, 161, 22, 0.08)';
+                  bg = 'rgba(251, 191, 36, 0.12)';
                 }
 
                 return (
-                  <div 
+                  <div
                     key={idx}
                     role="button"
                     tabIndex={0}
@@ -617,55 +682,62 @@ export default function Problem() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '1.1rem 1.3rem',
-                      borderRadius: '10px',
+                      gap: '0.75rem',
+                      padding: '0.95rem 1rem',
                       border: `2px solid ${borderColor}`,
                       background: bg,
                       cursor: 'pointer',
                       userSelect: 'none',
-                      transition: 'all 0.18s ease'
+                      boxShadow: '2px 2px 0 #080a0f',
+                      transition: 'transform 0.06s ease, border-color 0.12s ease'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
-                      <div style={{
-                        width: '20px',
-                        height: '20px',
-                        borderRadius: '50%',
-                        border: `2px solid ${isSelected ? (isSubmitted ? (isCorrectOpt ? '#2ecc71' : '#e74c3c') : 'var(--accent-primary)') : 'var(--text-muted)'}`,
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+                      <div className="pixel-font" style={{
+                        width: '26px',
+                        height: '26px',
+                        border: `2px solid ${isSelected ? borderColor : 'var(--border-color)'}`,
+                        background: isSelected ? borderColor : '#0b0e15',
+                        color: isSelected ? '#090b10' : 'var(--text-muted)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        fontSize: '0.75rem',
+                        fontWeight: '700',
                         flexShrink: 0
                       }}>
-                        {isSelected && (
-                          <div style={{
-                            width: '10px',
-                            height: '10px',
-                            borderRadius: '50%',
-                            background: isSubmitted ? (isCorrectOpt ? '#2ecc71' : '#e74c3c') : 'var(--accent-primary)'
-                          }} />
-                        )}
+                        {letters[idx] || idx + 1}
                       </div>
-                      <span style={{ fontSize: '0.98rem', fontWeight: '500', color: 'var(--text-primary)', fontFamily: 'monospace' }}>
+                      <span className="mono-font" style={{ fontSize: '0.92rem', fontWeight: '500', color: 'var(--text-primary)' }}>
                         {opt}
                       </span>
                     </div>
 
                     {isSubmitted && isCorrectOpt && (
-                      <span style={{ color: '#2ecc71', fontWeight: '700', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <Check size={16} /> Correct
+                      <span className="pixel-font" style={{ color: 'var(--emerald)', fontWeight: '700', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
+                        <Check size={14} /> OK
                       </span>
                     )}
 
                     {isSubmitted && isSelected && !isCorrectOpt && (
-                      <span style={{ color: '#e74c3c', fontWeight: '700', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <X size={16} /> Incorrect
+                      <span className="pixel-font" style={{ color: 'var(--fail)', fontWeight: '700', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
+                        <X size={14} /> NO
                       </span>
                     )}
                   </div>
                 );
               })}
             </div>
+
+            {isSubmitted && nextQuestion && (
+              <button
+                onClick={() => navigate(`/problem/${nextQuestion.id}`)}
+                className="btn btn-emerald"
+                style={{ width: '100%', justifyContent: 'center', marginTop: '1.1rem', padding: '0.7rem' }}
+              >
+                Next Quest: {nextQuestion.number} <ChevronRight size={16} />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -924,20 +996,17 @@ export default function Problem() {
               </button>
 
               <button 
-                className="btn btn-primary" 
+                className="btn btn-emerald" 
                 onClick={handleSubmit} 
                 disabled={isRunning || isSubmitting}
                 style={{ 
-                  backgroundColor: 'var(--success)', 
-                  borderColor: 'var(--success)', 
-                  color: '#fff',
                   padding: '0.35rem 0.9rem',
-                  fontSize: '0.85rem',
-                  fontWeight: '600'
+                  fontSize: '0.78rem',
+                  fontWeight: '700'
                 }}
               >
                 {isSubmitting ? <Loader size={15} className="spinner" /> : <Send size={15} />}
-                Submit ({question.marks}M)
+                Submit ({question.marks} XP)
               </button>
             </div>
           </div>

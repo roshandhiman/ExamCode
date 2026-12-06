@@ -1,47 +1,30 @@
 import React, { useState } from 'react';
-import { Flame, Lock, KeyRound, Eye, EyeOff, ShieldAlert, Loader, Sparkles, RefreshCw } from 'lucide-react';
+import { Lock, KeyRound, Eye, EyeOff, ShieldAlert, Loader, Sword, RefreshCw } from 'lucide-react';
 import { authenticatePassword, SESSION_TOKEN_KEY } from '../services/security';
 
 const MEMES = [
   {
-    title: "Bro trying to Inspect Element 💻💀",
+    title: "Bro trying to Inspect Element",
     url: "https://media.giphy.com/media/LmN8OYiY4m0X85K0Zz/giphy.gif",
-    caption: "Bro trying to hack via DevTools console like a master hacker 😂"
+    caption: "0 passwords in client JS. Try again hacker!"
   },
   {
-    title: "Hahaha You Thought You Could Bypass? 🤣",
+    title: "Nice Try Munna!",
     url: "https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif",
-    caption: "Serverless HMAC-SHA256 says: NO WAY MUNNA! 💀"
+    caption: "Serverless HMAC-SHA256 vault is locked tight."
   },
   {
-    title: "Cheers to everyone trying to hack this 🥂🍾",
-    url: "https://media.giphy.com/media/BPJmthQ3YRwD6QqcVD/giphy.gif",
-    caption: "Enjoy your inspection session... 0 passwords found in source code! 😏"
-  },
-  {
-    title: "Doge Hackerman in Action 🐶🕶️",
+    title: "Doge Guarding the Chest",
     url: "https://media.giphy.com/media/YQitE4YNQNahy/giphy.gif",
-    caption: "Much security. Such unhackable. Very encrypted. Wow. 🛡️"
-  },
-  {
-    title: "Never Gonna Bypass This 🕺✨",
-    url: "https://media.giphy.com/media/Ju7l5y9osyymQ/giphy.gif",
-    caption: "Never gonna give pass up, never gonna let bypass down! 🎶😂"
-  },
-  {
-    title: "Shaq Shimmy on Failed Attempts 😂🔥",
-    url: "https://media.giphy.com/media/UO5elnTqo4vSg/giphy.gif",
-    caption: "Me watching hackers search for plain password in JavaScript bundles 💀"
+    caption: "Much security. Very encrypted. Wow."
   }
 ];
 
 const TROLL_MESSAGES = [
-  "Kya laga bypass kar lega? HAHAHA 💀",
-  "Bro opened Inspect Element thinking he's Mr. Robot 💻🕶️",
-  "Aise kaise bypass karega munna? 😂",
-  "FBI is watching your failed attempts 🚨🤣",
-  "Nice try hacker man, but not today! 🙅‍♂️",
-  "Ask Roshan nicely for the password bro 😏🔑"
+  "Wrong key! Try again.",
+  "Vault stays locked — ask Roshan for the passcode!",
+  "Access denied! Check your password.",
+  "Nice try, Redstone trap activated!"
 ];
 
 export default function LockScreen({ onUnlock, onBlockDetected }) {
@@ -52,15 +35,10 @@ export default function LockScreen({ onUnlock, onBlockDetected }) {
   const [loading, setLoading] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [lockoutUntil, setLockoutUntil] = useState(0);
-
-  // Meme states
   const [memeIndex, setMemeIndex] = useState(0);
   const [shake, setShake] = useState(false);
 
-  // Auto-rotate meme or shuffle
-  const nextMeme = () => {
-    setMemeIndex((prev) => (prev + 1) % MEMES.length);
-  };
+  const nextMeme = () => setMemeIndex((prev) => (prev + 1) % MEMES.length);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -69,13 +47,13 @@ export default function LockScreen({ onUnlock, onBlockDetected }) {
     if (lockoutUntil > now) {
       const waitSec = Math.ceil((lockoutUntil - now) / 1000);
       setError(true);
-      setErrorMessage(`Too many failed attempts! Take a breath for ${waitSec}s 🧘‍♂️`);
+      setErrorMessage(`Cooldown active! Wait ${waitSec}s.`);
       return;
     }
 
     if (!password.trim()) {
       setError(true);
-      setErrorMessage('Password toh daal bhai pehle! 🤦‍♂️😂');
+      setErrorMessage('Enter the vault password first!');
       return;
     }
 
@@ -98,9 +76,7 @@ export default function LockScreen({ onUnlock, onBlockDetected }) {
         setAttempts(nextAttempts);
         setError(true);
         setShake(true);
-        setTimeout(() => setShake(false), 500);
-
-        // Switch to a funny laughing meme on wrong password
+        setTimeout(() => setShake(false), 400);
         setMemeIndex(1);
 
         const troll = TROLL_MESSAGES[Math.floor(Math.random() * TROLL_MESSAGES.length)];
@@ -108,15 +84,14 @@ export default function LockScreen({ onUnlock, onBlockDetected }) {
           setErrorMessage(result.error);
         } else if (nextAttempts >= 5) {
           setLockoutUntil(Date.now() + 30000);
-          setErrorMessage(`🚨 5 Failed Attempts! System locked for 30s. ${troll}`);
+          setErrorMessage(`5 Failed Attempts! Vault cooldown 30s.`);
         } else {
           setErrorMessage(`${result.error || troll} (Attempt ${nextAttempts})`);
         }
       }
     } catch (err) {
-      console.error('Auth error:', err);
       setError(true);
-      setErrorMessage(err?.message || 'Authentication error. Try again! 🤔');
+      setErrorMessage(err?.message || 'Authentication error. Try again!');
     } finally {
       setLoading(false);
     }
@@ -129,219 +104,104 @@ export default function LockScreen({ onUnlock, onBlockDetected }) {
       position: 'fixed',
       inset: 0,
       zIndex: 99999,
-      background: 'radial-gradient(circle at center, #1b1a24 0%, #08080a 100%)',
+      backgroundColor: '#0e111a',
+      backgroundImage: 'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+      backgroundSize: '24px 24px',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '1rem',
-      backdropFilter: 'blur(16px)',
       overflowY: 'auto'
     }}>
-      <div style={{
-        maxWidth: '480px',
-        width: '100%',
-        background: '#121215',
-        border: '1px solid rgba(255, 161, 22, 0.4)',
-        borderRadius: '24px',
-        padding: '2rem 1.8rem',
-        boxShadow: '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 40px rgba(255, 161, 22, 0.15)',
-        textAlign: 'center',
-        transform: shake ? 'translateX(-8px)' : 'none',
-        transition: 'transform 0.1s ease',
-        animation: shake ? 'shake 0.4s ease-in-out' : 'none'
+      <div className="modal-card pixel-grass-top" style={{
+        maxWidth: '460px',
+        padding: '1.8rem',
+        transform: shake ? 'translateX(-6px)' : 'none',
+        transition: 'transform 0.08s ease'
       }}>
-        {/* Floating Funny Emojis Header */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.8rem', fontSize: '1.4rem', marginBottom: '0.6rem' }}>
-          <span>😹</span>
-          <span>🕶️</span>
-          <span>💻</span>
-          <span>🍿</span>
-          <span>🔥</span>
-        </div>
-
-        {/* Logo */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.8rem' }}>
-          <div style={{ 
-            background: 'linear-gradient(135deg, #ffa116 0%, #ff5722 100%)', 
-            borderRadius: '12px', 
-            padding: '7px 10px',
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1rem' }}>
+          <div style={{
+            width: '38px',
+            height: '38px',
+            background: 'linear-gradient(180deg, #4ade80 0%, #4ade80 34%, #784824 34%, #5c361a 100%)',
+            border: '2px solid #090b10',
+            boxShadow: '3px 3px 0 #090b10',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
           }}>
-            <Flame color="#000" size={24} />
+            <Sword size={20} color="#fff" />
           </div>
-          <span style={{ fontSize: '1.8rem', fontWeight: '800', letterSpacing: '-0.5px' }}>
-            exam<span style={{ color: 'var(--accent-primary)' }}>CODE</span>
+          <span className="pixel-title" style={{ fontSize: '1.15rem' }}>
+            exam<span style={{ color: 'var(--emerald)' }}>CODE</span>
           </span>
         </div>
 
-        {/* Meme Card Showcase */}
         <div style={{
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '16px',
-          padding: '0.9rem',
-          marginBottom: '1.4rem',
-          position: 'relative',
-          overflow: 'hidden'
+          background: '#0d1018',
+          border: '2px solid var(--border-color)',
+          padding: '0.75rem',
+          marginBottom: '1.1rem'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ 
-              fontSize: '0.75rem', 
-              fontWeight: '700', 
-              background: 'rgba(255, 161, 22, 0.2)', 
-              color: 'var(--accent-primary)',
-              padding: '0.2rem 0.6rem',
-              borderRadius: '20px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.3rem'
-            }}>
-              <Sparkles size={12} /> HACKER LEVEL: 0 / 100 💀
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+            <span className="pixel-font" style={{ fontSize: '0.68rem', color: 'var(--accent-primary)', fontWeight: '700' }}>
+              OBSIDIAN VAULT GATE
             </span>
-
-            <button 
-              type="button"
-              onClick={nextMeme}
-              className="btn"
-              style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem', gap: '0.3rem' }}
-              title="Next Funny Meme"
-            >
-              <RefreshCw size={12} /> Next Meme ({memeIndex + 1}/{MEMES.length})
+            <button type="button" onClick={nextMeme} className="btn" style={{ padding: '0.2rem 0.45rem', fontSize: '0.65rem' }}>
+              <RefreshCw size={11} /> {memeIndex + 1}/{MEMES.length}
             </button>
           </div>
-
-          {/* Meme GIF Embed */}
-          <div style={{
-            width: '100%',
-            height: '170px',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            backgroundColor: '#000',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '0.6rem'
-          }}>
-            <img 
-              src={currentMeme.url} 
-              alt={currentMeme.title}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover'
-              }}
-            />
+          <div style={{ width: '100%', height: '140px', backgroundColor: '#000', overflow: 'hidden', border: '2px solid #252c42', marginBottom: '0.45rem' }}>
+            <img src={currentMeme.url} alt={currentMeme.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
-
-          <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#fff', marginBottom: '0.2rem' }}>
-            {currentMeme.title}
-          </div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-            {currentMeme.caption}
-          </div>
+          <div className="pixel-font" style={{ fontSize: '0.76rem', color: '#fff' }}>{currentMeme.title}</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{currentMeme.caption}</div>
         </div>
 
-        {/* Input Form */}
-        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           <div style={{ position: 'relative' }}>
-            <div style={{
-              position: 'absolute',
-              left: '14px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-muted)',
-              display: 'flex',
-              alignItems: 'center'
-            }}>
-              <KeyRound size={18} />
+            <div style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex' }}>
+              <KeyRound size={16} />
             </div>
-
-            <input 
+            <input
               type={showPassword ? 'text' : 'password'}
               value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setError(false);
-              }}
-              placeholder="Enter Access Password..."
+              onChange={(e) => { setPassword(e.target.value); setError(false); }}
+              placeholder="Enter Portal Passcode..."
               autoFocus
               disabled={loading}
+              className="form-input"
               style={{
                 width: '100%',
-                backgroundColor: '#09090b',
-                border: error ? '1px solid var(--fail)' : '1px solid rgba(255, 255, 255, 0.15)',
-                borderRadius: '12px',
-                padding: '0.85rem 2.8rem 0.85rem 2.8rem',
-                color: '#fff',
-                fontSize: '1rem',
-                outline: 'none',
-                transition: 'all 0.2s ease'
+                padding: '0.75rem 2.6rem',
+                borderColor: error ? 'var(--fail)' : 'var(--border-color)'
               }}
             />
-
-            <button 
+            <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              style={{
-                position: 'absolute',
-                right: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                padding: '4px'
-              }}
+              style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', display: 'flex', padding: '4px' }}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
 
           {error && (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.4rem',
-              color: 'var(--fail)',
-              fontSize: '0.85rem',
-              backgroundColor: 'rgba(239, 71, 67, 0.12)',
-              border: '1px solid rgba(239, 71, 67, 0.35)',
-              borderRadius: '10px',
-              padding: '0.65rem 0.9rem',
-              lineHeight: 1.4
+            <div className="pixel-font" style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
+              color: 'var(--fail)', fontSize: '0.74rem', backgroundColor: 'rgba(239, 68, 68, 0.12)',
+              border: '2px solid var(--fail)', padding: '0.5rem 0.7rem'
             }}>
-              <ShieldAlert size={18} />
+              <ShieldAlert size={15} />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          <button 
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary"
-            style={{
-              padding: '0.85rem',
-              fontSize: '1rem',
-              fontWeight: '700',
-              borderRadius: '12px',
-              boxShadow: '0 4px 20px rgba(255, 161, 22, 0.35)',
-              justifyContent: 'center'
-            }}
-          >
-            {loading ? <Loader size={18} className="spinner" /> : <Lock size={18} />}
-            {loading ? 'Verifying...' : 'Unlock Practice Portal 🚀'}
+          <button type="submit" disabled={loading} className="btn btn-emerald" style={{ padding: '0.78rem', fontSize: '0.85rem', justifyContent: 'center' }}>
+            {loading ? <Loader size={16} className="spinner" /> : <Lock size={16} />}
+            {loading ? 'VERIFYING...' : 'UNLOCK ARENA'}
           </button>
         </form>
-
-        <div style={{ marginTop: '1.4rem', fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.35)' }}>
-          🔒 Server-Authoritative Cryptographic Authentication 🛡️
-        </div>
       </div>
     </div>
   );

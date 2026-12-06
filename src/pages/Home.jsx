@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Flame, Award, CheckCircle, Clock, AlertTriangle, ArrowRight, 
-  Sparkles, Layers, Code2, Compass, CheckCircle2, BookOpen
+import {
+  Award, CheckCircle, AlertTriangle, ArrowRight,
+  Search, Grid, Code2, HelpCircle, Zap
 } from 'lucide-react';
 import { getPracticePapers, getUserProgress, getActivePaperId, setActivePaperId } from '../data/questions';
 
@@ -12,6 +12,9 @@ export default function Home({ onOpenScorecard }) {
   const [activePaperId, setActivePaperIdState] = useState(getActivePaperId());
   const [progress, setProgress] = useState(getUserProgress());
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [typeFilter, setTypeFilter] = useState('all'); // all | mcq | coding | unsolved | cleared
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showMinimap, setShowMinimap] = useState(true);
 
   const currentPaper = papers.find(p => p.id === activePaperId) || papers[0];
 
@@ -28,14 +31,20 @@ export default function Home({ onOpenScorecard }) {
     setActivePaperId(id);
     setActivePaperIdState(id);
     setSelectedCategory('All');
+    setTypeFilter('all');
+    setSearchQuery('');
     window.dispatchEvent(new Event('storage'));
   };
 
   let totalEarned = 0;
   let fullSolved = 0;
   let partialSolved = 0;
+  let mcqCount = 0;
+  let codingCount = 0;
 
   currentPaper.questions.forEach(q => {
+    if (q.type === 'mcq') mcqCount++;
+    else codingCount++;
     const p = progress[q.id];
     if (p) {
       totalEarned += (p.marksEarned || 0);
@@ -44,25 +53,41 @@ export default function Home({ onOpenScorecard }) {
     }
   });
 
-  // Extract unique categories for current paper
-  const categories = ['All', ...new Set(currentPaper.questions.map(q => q.category))];
+  const categories = useMemo(
+    () => ['All', ...new Set(currentPaper.questions.map(q => q.category))],
+    [currentPaper]
+  );
 
-  const filteredQuestions = selectedCategory === 'All' 
-    ? currentPaper.questions 
-    : currentPaper.questions.filter(q => q.category === selectedCategory);
+  const filteredQuestions = useMemo(() => {
+    const qLower = searchQuery.trim().toLowerCase();
+    return currentPaper.questions.filter(q => {
+      if (selectedCategory !== 'All' && q.category !== selectedCategory) return false;
+      if (typeFilter === 'mcq' && q.type !== 'mcq') return false;
+      if (typeFilter === 'coding' && q.type === 'mcq') return false;
+      const st = progress[q.id]?.status;
+      if (typeFilter === 'unsolved' && st === 'passed') return false;
+      if (typeFilter === 'cleared' && st !== 'passed') return false;
+      if (qLower) {
+        const hay = `${q.number} ${q.title} ${q.category} ${q.concept} ${q.tagline}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }, [currentPaper, selectedCategory, typeFilter, searchQuery, progress]);
 
-  const percentage = Math.round((totalEarned / currentPaper.totalMarks) * 100);
+  const percentage = currentPaper.totalMarks > 0
+    ? Math.round((totalEarned / currentPaper.totalMarks) * 100)
+    : 0;
 
   return (
-    <div className="container" style={{ flex: 1, paddingBottom: '4rem', maxWidth: '1100px' }}>
-      {/* Paper Switcher Tabs */}
-      <div style={{ 
-        display: 'flex', 
-        gap: '0.8rem', 
-        marginTop: '1.2rem', 
+    <div className="container" style={{ flex: 1, paddingBottom: '3.5rem' }}>
+      {/* World / Paper Selector Strip */}
+      <div style={{
+        display: 'flex',
+        gap: '0.65rem',
         marginBottom: '1rem',
         overflowX: 'auto',
-        paddingBottom: '0.3rem'
+        paddingBottom: '0.35rem'
       }}>
         {papers.map((p) => {
           const isActive = p.id === currentPaper.id;
@@ -75,336 +100,391 @@ export default function Home({ onOpenScorecard }) {
               if (prog.status === 'passed') pSolved++;
             }
           });
+          const pPct = p.questions.length ? Math.round((pSolved / p.questions.length) * 100) : 0;
 
           return (
             <button
               key={p.id}
               onClick={() => handleSwitchPaper(p.id)}
               style={{
-                background: isActive ? 'linear-gradient(135deg, rgba(255,161,22,0.15) 0%, rgba(26,26,26,0.9) 100%)' : 'var(--bg-card)',
-                border: isActive ? '2px solid var(--accent-primary)' : '1px solid var(--border-color)',
-                borderRadius: '12px',
-                padding: '0.75rem 1.2rem',
+                background: isActive ? '#22283c' : 'var(--bg-card)',
+                border: isActive ? '2px solid var(--emerald)' : '2px solid var(--border-color)',
+                borderTop: isActive ? '4px solid var(--emerald)' : '2px solid var(--border-color)',
+                padding: '0.65rem 0.9rem',
                 cursor: 'pointer',
                 textAlign: 'left',
-                minWidth: '240px',
-                transition: 'all 0.2s ease',
-                boxShadow: isActive ? '0 4px 15px rgba(255, 161, 22, 0.15)' : 'none'
+                minWidth: '215px',
+                flexShrink: 0,
+                boxShadow: isActive ? '4px 4px 0 #080a0f' : '2px 2px 0 #080a0f',
+                transition: 'transform 0.08s ease'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
-                <span style={{ 
-                  fontSize: '0.75rem', 
-                  fontWeight: '800', 
-                  color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.5px'
-                }}>
+              <div className="pixel-font" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.2rem', fontSize: '0.68rem' }}>
+                <span style={{ color: isActive ? 'var(--emerald)' : 'var(--accent-primary)', fontWeight: '700' }}>
                   {p.day}
                 </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  {pSolved}/{p.questions.length} Solved
+                <span style={{ color: 'var(--text-muted)' }}>
+                  {pSolved}/{p.questions.length}
                 </span>
               </div>
-              <div style={{ fontWeight: '700', fontSize: '1rem', color: isActive ? '#fff' : 'var(--text-secondary)' }}>
+              <div style={{ fontWeight: '700', fontSize: '0.92rem', color: isActive ? '#fff' : 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '210px' }}>
                 {p.title}
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: '600', marginTop: '0.2rem' }}>
-                Score: {pEarned} / {p.totalMarks} Marks
+              <div className="xp-bar-track" style={{ height: '6px', marginTop: '0.4rem', borderWidth: '1px' }}>
+                <div className="xp-bar-fill" style={{ width: `${pPct}%` }} />
+              </div>
+              <div className="pixel-font" style={{ fontSize: '0.68rem', color: 'var(--accent-primary)', fontWeight: '700', marginTop: '0.25rem' }}>
+                {pEarned}/{p.totalMarks} XP
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Hero Exam Header */}
-      <div style={{ 
-        marginTop: '0.5rem',
-        marginBottom: '2rem',
-        background: 'linear-gradient(180deg, rgba(255, 161, 22, 0.08) 0%, rgba(26, 26, 26, 0) 100%)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '16px',
-        padding: '2rem',
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
+      {/* Hero Quest Banner */}
+      <div className="pixel-box pixel-grass-top" style={{ marginBottom: '1.2rem', padding: '1.4rem 1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-              <span style={{ 
-                background: 'rgba(255, 161, 22, 0.2)', 
-                color: 'var(--accent-primary)',
+          <div style={{ flex: 1, minWidth: '260px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.55rem', flexWrap: 'wrap' }}>
+              <span className="pixel-font" style={{
+                background: 'rgba(56, 217, 85, 0.16)',
+                color: 'var(--emerald)',
+                border: '1px solid var(--emerald)',
                 fontWeight: '700',
-                padding: '0.2rem 0.6rem',
-                borderRadius: '6px',
-                fontSize: '0.8rem',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.3rem'
+                padding: '0.15rem 0.5rem',
+                fontSize: '0.72rem'
               }}>
-                <Flame size={14} /> DAY 1
+                {currentPaper.day}
               </span>
-              <span style={{ 
-                background: 'rgba(239, 71, 67, 0.15)', 
-                color: 'var(--fail)', 
-                fontWeight: '700', 
-                padding: '0.2rem 0.6rem', 
-                borderRadius: '6px', 
-                fontSize: '0.8rem' 
+              <span className="pixel-font" style={{
+                background: 'rgba(251, 191, 36, 0.14)',
+                color: 'var(--accent-primary)',
+                border: '1px solid var(--accent-primary)',
+                fontWeight: '700',
+                padding: '0.15rem 0.5rem',
+                fontSize: '0.72rem'
               }}>
-                END TERM PREP • L1–L30
+                {currentPaper.questions.length} QUESTS ({mcqCount} MCQ • {codingCount} CODE)
               </span>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                Exam Date: 12th Sept
+              <span className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+                {currentPaper.examDate}
               </span>
             </div>
 
-            <h1 style={{ fontSize: '2.5rem', fontWeight: '800', lineHeight: 1.2, marginBottom: '0.5rem' }}>
+            <h1 className="pixel-title" style={{ fontSize: '1.35rem', marginBottom: '0.45rem', color: '#fff' }}>
               {currentPaper.title}
             </h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '750px' }}>
-              {currentPaper.subtitle}. Complete method logic inside locked boilerplate templates. Evaluated with visible and hidden edge-case tests.
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', maxWidth: '760px' }}>
+              {currentPaper.subtitle}
             </p>
           </div>
 
-          <button 
-            onClick={onOpenScorecard}
-            className="btn btn-primary"
-            style={{ 
-              padding: '0.75rem 1.4rem', 
-              fontSize: '1rem', 
-              boxShadow: '0 4px 15px rgba(255, 161, 22, 0.3)' 
-            }}
-          >
-            <Award size={18} /> Submit Test / View Scorecard
-          </button>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {currentPaper.questions[0] && (
+              <button
+                onClick={() => {
+                  const firstUnsolved = currentPaper.questions.find(q => progress[q.id]?.status !== 'passed') || currentPaper.questions[0];
+                  navigate(`/problem/${firstUnsolved.id}`);
+                }}
+                className="btn btn-emerald"
+                style={{ padding: '0.65rem 1.1rem', fontSize: '0.82rem' }}
+              >
+                <Zap size={15} /> {fullSolved > 0 ? 'Continue Quest' : 'Start Test'}
+              </button>
+            )}
+            <button
+              onClick={onOpenScorecard}
+              className="btn btn-primary"
+              style={{ padding: '0.65rem 1.1rem', fontSize: '0.82rem' }}
+            >
+              <Award size={15} /> Scorecard
+            </button>
+          </div>
         </div>
 
-        {/* Live Metrics Ribbon */}
-        <div style={{ 
-          marginTop: '1.8rem',
-          paddingTop: '1.5rem',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        {/* Live XP Ribbon */}
+        <div style={{
+          marginTop: '1.1rem',
+          paddingTop: '0.9rem',
+          borderTop: '2px solid var(--border-color)',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '1.2rem'
+          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+          gap: '1rem',
+          alignItems: 'center'
         }}>
           <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Current Score</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem', marginTop: '0.2rem' }}>
-              <span style={{ fontSize: '1.8rem', fontWeight: '800', color: 'var(--accent-primary)' }}>{totalEarned}</span>
-              <span style={{ color: 'var(--text-muted)' }}>/ {currentPaper.totalMarks} Marks</span>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>
-              {percentage}% Completion
+            <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>PAPER XP</div>
+            <div className="pixel-font" style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--accent-primary)' }}>
+              {totalEarned} <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>/ {currentPaper.totalMarks}</span>
             </div>
           </div>
 
           <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Questions Solved</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem', marginTop: '0.2rem' }}>
-              <span style={{ fontSize: '1.8rem', fontWeight: '800', color: fullSolved > 0 ? 'var(--success)' : 'var(--text-primary)' }}>
-                {fullSolved}
-              </span>
-              <span style={{ color: 'var(--text-muted)' }}>/ {currentPaper.questions.length} Complete</span>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>
-              {partialSolved} Partial
+            <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>QUESTS CLEARED</div>
+            <div className="pixel-font" style={{ fontSize: '1.25rem', fontWeight: '700', color: fullSolved > 0 ? 'var(--emerald)' : '#fff' }}>
+              {fullSolved} <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>/ {currentPaper.questions.length}</span>
+              {partialSolved > 0 && <span style={{ fontSize: '0.72rem', color: 'var(--accent-primary)', marginLeft: '0.4rem' }}>({partialSolved} partial)</span>}
             </div>
           </div>
 
-          <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Marking Scheme</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: '700', marginTop: '0.3rem' }}>
-              Q1–Q14: <span style={{ color: 'var(--accent-primary)' }}>5 Marks</span>
+          <div style={{ gridColumn: 'span 2', minWidth: '200px' }}>
+            <div className="pixel-font" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
+              <span>COMPLETION PROGRESS</span>
+              <span style={{ color: 'var(--emerald)' }}>{percentage}%</span>
             </div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Q15 (Mixed Hard): <span style={{ color: 'var(--fail)', fontWeight: '700' }}>10 Marks</span>
-            </div>
-          </div>
-
-          <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Test Strategy</div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.3rem', lineHeight: 1.4 }}>
-              Strings ➔ Arrays ➔ 2D Matrices ➔ Collections ➔ Mixed Hard
+            <div className="xp-bar-track">
+              <div className="xp-bar-fill" style={{ width: `${percentage}%` }} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Category Pills Filter */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.2rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      {/* Compact Quest Minimap (1-Click Jump to any Q#) */}
+      <div className="pixel-box" style={{ padding: '0.85rem 1rem', marginBottom: '1rem', background: '#151926' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: showMinimap ? '0.65rem' : 0 }}>
+          <span className="pixel-font" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Grid size={14} color="var(--emerald)" /> QUICK QUEST MAP ({currentPaper.questions.length} SLOTS)
+          </span>
+          <button
+            onClick={() => setShowMinimap(!showMinimap)}
+            className="btn"
+            style={{ padding: '0.2rem 0.55rem', fontSize: '0.66rem' }}
+          >
+            {showMinimap ? 'HIDE MAP' : 'SHOW MAP'}
+          </button>
+        </div>
+
+        {showMinimap && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+            {currentPaper.questions.map((q) => {
+              const st = progress[q.id]?.status;
+              let bg = '#1b2030';
+              let border = '#36415c';
+              let color = 'var(--text-secondary)';
+              if (st === 'passed') {
+                bg = 'rgba(56, 217, 85, 0.22)';
+                border = 'var(--emerald)';
+                color = 'var(--emerald)';
+              } else if (st === 'partial') {
+                bg = 'rgba(251, 191, 36, 0.2)';
+                border = 'var(--accent-primary)';
+                color = 'var(--accent-primary)';
+              } else if (st === 'failed') {
+                bg = 'rgba(239, 68, 68, 0.18)';
+                border = 'var(--fail)';
+                color = 'var(--fail)';
+              }
+
+              return (
+                <button
+                  key={q.id}
+                  onClick={() => navigate(`/problem/${q.id}`)}
+                  className="pixel-font"
+                  title={`${q.number}: ${q.title} (${q.type === 'mcq' ? 'MCQ' : 'Code'} • ${q.marks}M)`}
+                  style={{
+                    minWidth: '38px',
+                    height: '30px',
+                    padding: '0 0.35rem',
+                    backgroundColor: bg,
+                    border: `2px solid ${border}`,
+                    color,
+                    fontSize: '0.7rem',
+                    fontWeight: '700',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '2px'
+                  }}
+                >
+                  {q.number.replace('Q', '')}
+                  {q.type !== 'mcq' && <span style={{ fontSize: '0.55rem', color: 'var(--diamond)' }}>★</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Fast Filter, Type & Search Controls */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
+          {/* Type Filters */}
+          <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+            {[
+              { id: 'all', label: `All (${currentPaper.questions.length})` },
+              { id: 'mcq', label: `MCQ (${mcqCount})` },
+              { id: 'coding', label: `Coding (${codingCount})` },
+              { id: 'unsolved', label: 'Pending' },
+              { id: 'cleared', label: `Cleared (${fullSolved})` }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setTypeFilter(tab.id)}
+                className={`btn ${typeFilter === tab.id ? 'btn-emerald' : ''}`}
+                style={{ padding: '0.35rem 0.7rem', fontSize: '0.72rem' }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Search Box */}
+          <div style={{ position: 'relative', minWidth: '230px', flex: '0 1 280px' }}>
+            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search HashMap, TreeSet, Q12..."
+              className="form-input"
+              style={{ width: '100%', padding: '0.42rem 0.75rem 0.42rem 2rem', fontSize: '0.85rem' }}
+            />
+          </div>
+        </div>
+
+        {/* Category Pills */}
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
           {categories.map(cat => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className="btn"
-              style={{ 
-                padding: '0.4rem 0.9rem',
-                fontSize: '0.85rem',
-                backgroundColor: selectedCategory === cat ? 'var(--accent-primary)' : 'var(--bg-card)',
-                color: selectedCategory === cat ? '#000' : 'var(--text-secondary)',
-                borderColor: selectedCategory === cat ? 'var(--accent-primary)' : 'var(--border-color)',
-                fontWeight: selectedCategory === cat ? '700' : '500',
-                borderRadius: '20px'
-              }}
+              className={`btn ${selectedCategory === cat ? 'btn-primary' : ''}`}
+              style={{ padding: '0.28rem 0.65rem', fontSize: '0.7rem' }}
             >
               {cat}
-              {cat === 'Mixed Hard' && ' 🔥'}
             </button>
           ))}
-        </div>
-
-        <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-          Showing <strong>{filteredQuestions.length}</strong> of <strong>{currentPaper.questions.length}</strong> Questions
+          <span className="pixel-font" style={{ marginLeft: 'auto', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            {filteredQuestions.length}/{currentPaper.questions.length} SHOWN
+          </span>
         </div>
       </div>
 
-      {/* Questions Grid / List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-        {filteredQuestions.map((q) => {
+      {/* Fast Pixel Question List */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        {filteredQuestions.length === 0 ? (
+          <div className="pixel-box" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+            No questions match this filter. Try resetting your filter or search!
+          </div>
+        ) : filteredQuestions.map((q) => {
           const userState = progress[q.id];
           const isPassed = userState && userState.status === 'passed';
           const isPartial = userState && userState.status === 'partial';
           const marks = userState ? userState.marksEarned : 0;
+          const isMcq = q.type === 'mcq';
 
           return (
             <div
               key={q.id}
-              className="card question-row"
+              className="question-row"
               onClick={() => navigate(`/problem/${q.id}`)}
               style={{
                 display: 'grid',
-                gridTemplateColumns: '80px 1fr auto auto',
+                gridTemplateColumns: '76px 1fr auto auto',
                 alignItems: 'center',
-                gap: '1.5rem',
+                gap: '1rem',
                 cursor: 'pointer',
-                padding: '1.2rem 1.5rem',
-                borderLeft: isPassed 
-                  ? '4px solid var(--success)' 
-                  : (isPartial ? '4px solid var(--accent-primary)' : '4px solid var(--border-color)'),
-                transition: 'all 0.2s ease',
+                padding: '0.85rem 1.1rem',
+                borderLeft: isPassed
+                  ? '5px solid var(--emerald)'
+                  : (isPartial ? '5px solid var(--accent-primary)' : '5px solid var(--border-color)')
               }}
             >
-              {/* Question Number Badge */}
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <span style={{ 
-                  fontWeight: '800', 
-                  fontSize: '1.2rem',
-                  color: isPassed ? 'var(--success)' : 'var(--text-primary)'
+              {/* Q# & XP */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.15rem' }}>
+                <span className="pixel-font" style={{
+                  fontWeight: '700',
+                  fontSize: '1.05rem',
+                  color: isPassed ? 'var(--emerald)' : 'var(--text-primary)'
                 }}>
                   {q.number}
                 </span>
-                <span style={{ 
-                  fontSize: '0.72rem', 
-                  color: q.marks === 10 ? 'var(--fail)' : 'var(--accent-primary)',
+                <span className="pixel-font" style={{
+                  fontSize: '0.65rem',
+                  color: q.marks >= 10 ? 'var(--fail)' : 'var(--accent-primary)',
                   fontWeight: '700',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  padding: '0.1rem 0.4rem',
-                  borderRadius: '4px',
-                  marginTop: '0.2rem'
+                  background: '#0d1018',
+                  border: '1px solid var(--border-color)',
+                  padding: '0.1rem 0.35rem'
                 }}>
-                  {q.marks} Marks
+                  +{q.marks} XP
                 </span>
               </div>
 
-              {/* Title, Tagline, Concepts */}
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '0.3rem', flexWrap: 'wrap' }}>
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: '700' }}>
+              {/* Title & Meta */}
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
+                  <span className="pixel-font" style={{
+                    fontSize: '0.65rem',
+                    padding: '0.12rem 0.4rem',
+                    border: `1px solid ${isMcq ? 'var(--accent-primary)' : 'var(--diamond)'}`,
+                    color: isMcq ? 'var(--accent-primary)' : 'var(--diamond)',
+                    background: '#0d1018',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.2rem'
+                  }}>
+                    {isMcq ? <HelpCircle size={11} /> : <Code2 size={11} />}
+                    {isMcq ? 'MCQ' : 'CODE'}
+                  </span>
+
+                  <h3 style={{ fontSize: '1.02rem', fontWeight: '700', color: '#fff' }}>
                     {q.title}
                   </h3>
+
                   <span className={`difficulty ${q.difficulty.toLowerCase()}`}>
                     {q.difficulty}
                   </span>
-                  <span style={{ 
-                    fontSize: '0.75rem', 
-                    background: 'rgba(255,255,255,0.06)', 
-                    color: 'var(--text-muted)',
-                    padding: '0.15rem 0.5rem',
-                    borderRadius: '4px'
+
+                  <span className="pixel-font" style={{
+                    fontSize: '0.66rem',
+                    background: '#11141d',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--text-secondary)',
+                    padding: '0.1rem 0.4rem'
                   }}>
                     {q.category}
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
+                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {q.tagline}
                 </div>
-
-                <div style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.4)', fontFamily: 'monospace' }}>
-                  Concept: {q.concept}
-                </div>
               </div>
 
-              {/* Status / Score */}
-              <div style={{ textAlign: 'right', minWidth: '130px' }}>
+              {/* Status */}
+              <div style={{ textAlign: 'right', minWidth: '105px' }}>
                 {isPassed ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--success)', justifyContent: 'flex-end', fontWeight: '700' }}>
-                    <CheckCircle size={16} />
-                    <span>{marks} / {q.marks} Marks</span>
+                  <div className="pixel-font" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--emerald)', justifyContent: 'flex-end', fontWeight: '700', fontSize: '0.78rem' }}>
+                    <CheckCircle size={14} /> {marks}/{q.marks}
                   </div>
                 ) : isPartial ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--accent-primary)', justifyContent: 'flex-end', fontWeight: '700' }}>
-                    <AlertTriangle size={16} />
-                    <span>{marks} / {q.marks} Marks</span>
+                  <div className="pixel-font" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--accent-primary)', justifyContent: 'flex-end', fontWeight: '700', fontSize: '0.78rem' }}>
+                    <AlertTriangle size={14} /> {marks}/{q.marks}
                   </div>
                 ) : (
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                    Not Attempted
+                  <div className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>
+                    {isMcq ? '1 CHOICE' : `${q.testcases?.length || 0} TESTS`}
                   </div>
                 )}
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                  {q.type === 'mcq' 
-                    ? '1 Mark MCQ (Single Choice)' 
-                    : `${q.testcases?.length || 0} Total Tests (${q.testcases?.filter(t => t.isHidden)?.length || 0} Hidden)`
-                  }
-                </div>
               </div>
 
-              {/* Solve Button */}
+              {/* Action Button */}
               <div>
-                <button 
+                <button
                   className={`btn ${isPassed ? '' : 'btn-primary'}`}
-                  style={{ padding: '0.45rem 0.9rem', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
+                  style={{ padding: '0.4rem 0.75rem', fontSize: '0.72rem', whiteSpace: 'nowrap' }}
                   onClick={(e) => {
                     e.stopPropagation();
                     navigate(`/problem/${q.id}`);
                   }}
                 >
-                  {isPassed ? 'Review' : 'Solve'} <ArrowRight size={14} />
+                  {isPassed ? 'REVIEW' : 'PLAY'} <ArrowRight size={13} />
                 </button>
               </div>
             </div>
           );
         })}
-      </div>
-
-      {/* Syllabus Roadmap Tip Card */}
-      <div style={{ 
-        marginTop: '3rem', 
-        padding: '1.5rem', 
-        background: 'rgba(255, 255, 255, 0.02)', 
-        border: '1px solid var(--border-color)', 
-        borderRadius: '12px',
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: '1rem'
-      }}>
-        <div style={{ background: 'rgba(255, 161, 22, 0.1)', padding: '0.6rem', borderRadius: '8px' }}>
-          <BookOpen color="var(--accent-primary)" size={24} />
-        </div>
-        <div>
-          <h4 style={{ fontSize: '1.05rem', fontWeight: '700', marginBottom: '0.3rem' }}>
-            Exam Preparation Roadmap (Lectures 1–30)
-          </h4>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', lineHeight: 1.5 }}>
-            Don't jump directly to Q15! Follow the optimal order: 
-            <strong> Q1→Q5 (Strings)</strong> ➔ <strong>Q6→Q8 (Arrays)</strong> ➔ <strong>Q9→Q10 (2D Matrices)</strong> ➔ <strong>Q11→Q12 (Collections)</strong> ➔ <strong>Q13→Q14 (Set & Map)</strong> ➔ <strong>Q15 (Full Mixed Hard)</strong>.
-            Mastering these core patterns today will prepare you directly for the harder scenario-based problem statements tomorrow!
-          </p>
-        </div>
       </div>
     </div>
   );

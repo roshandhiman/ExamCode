@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Flame, Award, Settings, CheckCircle2, ChevronDown, Lock, BookOpen } from 'lucide-react';
+import { Award, Settings, CheckCircle2, ChevronDown, Lock, BookOpen, Sword } from 'lucide-react';
 import { getPracticePapers, getUserProgress, getActivePaperId, setActivePaperId } from '../data/questions';
+import { getPlayerStats } from '../utils/gamify';
 
 export default function Header({ onOpenScorecard, onLockSite, userName }) {
   const navigate = useNavigate();
@@ -40,148 +41,170 @@ export default function Header({ onOpenScorecard, onLockSite, userName }) {
     }
   });
 
+  const stats = getPlayerStats(papers, progress);
+
   return (
     <header className="header">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-        <Link to="/" className="header-logo" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ 
-            background: 'linear-gradient(135deg, #ffa116 0%, #ff5722 100%)', 
-            borderRadius: '8px', 
-            padding: '5px 7px',
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <Link to="/" className="header-logo">
+          {/* Pixel Grass/Emerald Block Icon */}
+          <div style={{
+            width: '32px',
+            height: '32px',
+            background: 'linear-gradient(180deg, #4ade80 0%, #4ade80 32%, #784824 32%, #5c361a 100%)',
+            border: '2px solid #090b10',
+            boxShadow: 'inset 2px 2px 0 rgba(255,255,255,0.28), 2px 2px 0 #090b10',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
           }}>
-            <Flame color="#000" size={20} />
+            <Sword size={16} color="#fff" strokeWidth={2.5} />
           </div>
-          <span style={{ fontSize: '1.3rem', fontWeight: '800', letterSpacing: '-0.5px' }}>
-            exam<span style={{ color: 'var(--accent-primary)' }}>CODE</span>
+          <span className="pixel-font" style={{ fontSize: '1.1rem', fontWeight: '700' }}>
+            exam<span style={{ color: 'var(--emerald)' }}>CODE</span>
           </span>
         </Link>
 
-        {/* Paper Switcher Dropdown */}
+        {/* Paper Switcher Inventory Slot */}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <select 
+          <select
             value={activeId}
             onChange={handlePaperChange}
+            className="pixel-font"
             style={{
-              backgroundColor: 'var(--bg-card)',
-              color: '#fff',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              padding: '0.45rem 2.2rem 0.45rem 0.85rem',
-              fontSize: '0.88rem',
-              fontWeight: '600',
+              backgroundColor: '#0d1018',
+              color: 'var(--accent-primary)',
+              border: '2px solid var(--border-color)',
+              padding: '0.42rem 2rem 0.42rem 0.75rem',
+              fontSize: '0.78rem',
+              fontWeight: '700',
               cursor: 'pointer',
               outline: 'none',
-              appearance: 'none'
+              appearance: 'none',
+              boxShadow: '2px 2px 0 #080a0f'
             }}
           >
             {papers.map(p => (
               <option key={p.id} value={p.id}>
-                {p.day}: {p.title}
+                [{p.day}] {p.title}
               </option>
             ))}
           </select>
-          <ChevronDown size={14} style={{ position: 'absolute', right: '10px', pointerEvents: 'none', color: 'var(--text-muted)' }} />
+          <ChevronDown size={14} style={{ position: 'absolute', right: '8px', pointerEvents: 'none', color: 'var(--text-muted)' }} />
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
-        {/* Student Name Badge */}
-        {userName && (
-          <div style={{
+      <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        {/* Gamified Player Level & XP HUD */}
+        <div
+          style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.4rem',
-            fontSize: '0.85rem',
+            gap: '0.55rem',
+            backgroundColor: '#0d1018',
+            border: '2px solid var(--border-color)',
+            padding: '0.3rem 0.65rem',
+            boxShadow: '2px 2px 0 #080a0f'
+          }}
+          title={`${stats.totalXp} Total XP across all worlds • ${stats.totalSolved}/${stats.totalQuestions} Quests Cleared`}
+        >
+          <span style={{ fontSize: '0.95rem' }}>{stats.rankIcon}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '92px' }}>
+            <div className="pixel-font" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: stats.rankColor, fontWeight: '700' }}>
+              <span>LV.{stats.level}</span>
+              <span style={{ color: 'var(--emerald)' }}>{stats.totalXp} XP</span>
+            </div>
+            <div className="xp-bar-track" style={{ height: '7px', borderWidth: '1px' }}>
+              <div className="xp-bar-fill" style={{ width: `${stats.xpPercent}%` }} />
+            </div>
+          </div>
+        </div>
+
+        {/* Student Name Tag */}
+        {userName && (
+          <div className="pixel-font" style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.35rem',
+            fontSize: '0.74rem',
             fontWeight: '700',
             color: '#fff',
-            backgroundColor: 'rgba(255, 161, 22, 0.12)',
-            border: '1px solid rgba(255, 161, 22, 0.35)',
-            borderRadius: '8px',
-            padding: '0.4rem 0.8rem'
+            backgroundColor: '#22283c',
+            border: '2px solid var(--border-color)',
+            padding: '0.38rem 0.65rem',
+            boxShadow: '2px 2px 0 #080a0f'
           }}>
-            <span style={{ color: 'var(--accent-primary)' }}>👤</span> {userName}
+            <span style={{ color: 'var(--diamond)' }}>■</span> {userName}
           </div>
         )}
 
-        {/* Live Score Pill */}
-        <div 
+        {/* Current Paper Score Pill */}
+        <div
           onClick={onOpenScorecard}
-          style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '0.6rem',
-            background: 'rgba(255, 161, 22, 0.1)',
-            border: '1px solid rgba(255, 161, 22, 0.3)',
-            borderRadius: '8px',
-            padding: '0.4rem 0.8rem',
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            background: '#0d1018',
+            border: '2px solid var(--accent-primary)',
+            padding: '0.35rem 0.7rem',
             cursor: 'pointer',
-            transition: 'all 0.2s'
+            boxShadow: '2px 2px 0 #080a0f'
           }}
-          title="Click to view detailed Scorecard"
+          title="Open Paper Scorecard"
         >
-          <Award size={16} color="var(--accent-primary)" />
-          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Score:</span>
-          <span style={{ fontWeight: '700', color: 'var(--accent-primary)', fontSize: '0.95rem' }}>
-            {totalEarned} / {currentPaper.totalMarks}
+          <Award size={15} color="var(--accent-primary)" />
+          <span className="pixel-font" style={{ fontWeight: '700', color: 'var(--accent-primary)', fontSize: '0.78rem' }}>
+            {totalEarned}/{currentPaper.totalMarks}
           </span>
-          <span style={{ 
-            fontSize: '0.75rem', 
-            backgroundColor: fullSolvedCount === currentPaper.questions.length ? 'var(--success)' : 'rgba(255,255,255,0.1)',
-            color: fullSolvedCount === currentPaper.questions.length ? '#000' : 'var(--text-muted)',
-            padding: '0.1rem 0.4rem',
-            borderRadius: '999px',
-            fontWeight: '600'
+          <span className="pixel-font" style={{
+            fontSize: '0.68rem',
+            backgroundColor: fullSolvedCount === currentPaper.questions.length ? 'var(--emerald)' : '#252c42',
+            color: fullSolvedCount === currentPaper.questions.length ? '#04240d' : 'var(--text-secondary)',
+            padding: '0.1rem 0.35rem',
+            fontWeight: '700'
           }}>
-            {fullSolvedCount}/{currentPaper.questions.length} Solved
+            {fullSolvedCount}/{currentPaper.questions.length}
           </span>
         </div>
 
-        <Link 
+        <Link
           to="/oop-notes"
           className="btn"
-          style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '0.4rem', 
-            padding: '0.45rem 0.85rem', 
-            fontSize: '0.88rem',
-            background: 'rgba(59, 130, 246, 0.12)',
-            border: '1px solid rgba(59, 130, 246, 0.35)',
-            color: '#60a5fa',
-            fontWeight: '600'
+          style={{
+            padding: '0.4rem 0.7rem',
+            fontSize: '0.74rem',
+            borderColor: 'var(--diamond)',
+            color: 'var(--diamond)'
           }}
-          title="Complete Java OOP Notes & Exam Traps"
+          title="Java OOP & Exam Notes"
         >
-          <BookOpen size={16} /> OOP Notes
+          <BookOpen size={14} /> Notes
         </Link>
 
-        <button 
-          onClick={onOpenScorecard} 
-          className="btn btn-primary"
-          style={{ padding: '0.45rem 0.9rem', fontSize: '0.88rem' }}
+        <button
+          onClick={onOpenScorecard}
+          className="btn btn-emerald"
+          style={{ padding: '0.4rem 0.75rem', fontSize: '0.74rem' }}
         >
-          <CheckCircle2 size={16} /> View Scorecard
+          <CheckCircle2 size={14} /> Scorecard
         </button>
 
-        <Link to="/admin" className="btn" title="Assignment / Paper Manager" style={{ padding: '0.45rem' }}>
-          <Settings size={17} />
+        <Link to="/admin" className="btn" title="Paper Manager" style={{ padding: '0.42rem' }}>
+          <Settings size={15} />
         </Link>
 
         {onLockSite && (
-          <button 
+          <button
             onClick={onLockSite}
             className="btn"
-            title="Lock Website Access"
-            style={{ padding: '0.45rem', color: 'var(--accent-primary)', borderColor: 'rgba(255,161,22,0.3)' }}
+            title="Lock Portal"
+            style={{ padding: '0.42rem', color: 'var(--accent-primary)' }}
           >
-            <Lock size={17} />
+            <Lock size={15} />
           </button>
         )}
       </div>
     </header>
   );
 }
-
