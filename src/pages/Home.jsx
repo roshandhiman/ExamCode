@@ -4,11 +4,11 @@ import {
   Award, CheckCircle, AlertTriangle, ArrowRight,
   Search, Grid, Code2, HelpCircle, Zap
 } from 'lucide-react';
-import { getPracticePapers, getUserProgress, getActivePaperId, setActivePaperId } from '../data/questions';
+import { getVisiblePapers, getUserProgress, getActivePaperId, setActivePaperId } from '../data/questions';
 
 export default function Home({ onOpenScorecard }) {
   const navigate = useNavigate();
-  const papers = getPracticePapers();
+  const papers = getVisiblePapers();
   const [activePaperId, setActivePaperIdState] = useState(getActivePaperId());
   const [progress, setProgress] = useState(getUserProgress());
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -82,7 +82,7 @@ export default function Home({ onOpenScorecard }) {
   return (
     <div className="container" style={{ flex: 1, paddingBottom: '3.5rem' }}>
       {/* World / Paper Selector Strip */}
-      <div style={{
+      {papers.length > 1 && <div style={{
         display: 'flex',
         gap: '0.65rem',
         marginBottom: '1rem',
@@ -139,7 +139,7 @@ export default function Home({ onOpenScorecard }) {
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {/* Hero Quest Banner */}
       <div className="pixel-box pixel-grass-top" style={{ marginBottom: '1.2rem', padding: '1.4rem 1.5rem' }}>
@@ -164,7 +164,7 @@ export default function Home({ onOpenScorecard }) {
                 padding: '0.15rem 0.5rem',
                 fontSize: '0.72rem'
               }}>
-                {currentPaper.questions.length} QUESTS ({mcqCount} MCQ • {codingCount} CODE)
+                {mcqCount ? `${mcqCount} MCQ • ${codingCount} CODE` : `${codingCount} CODING QUESTIONS`}
               </span>
               <span className="pixel-font" style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
                 {currentPaper.examDate}
@@ -227,7 +227,7 @@ export default function Home({ onOpenScorecard }) {
             </div>
           </div>
 
-          <div style={{ gridColumn: 'span 2', minWidth: '200px' }}>
+          <div className="paper-progress">
             <div className="pixel-font" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
               <span>COMPLETION PROGRESS</span>
               <span style={{ color: 'var(--emerald)' }}>{percentage}%</span>
@@ -312,8 +312,10 @@ export default function Home({ onOpenScorecard }) {
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
             {[
               { id: 'all', label: `All (${currentPaper.questions.length})` },
-              { id: 'mcq', label: `MCQ (${mcqCount})` },
-              { id: 'coding', label: `Coding (${codingCount})` },
+              ...(mcqCount ? [
+                { id: 'mcq', label: `MCQ (${mcqCount})` },
+                { id: 'coding', label: `Coding (${codingCount})` }
+              ] : []),
               { id: 'unsolved', label: 'Pending' },
               { id: 'cleared', label: `Cleared (${fullSolved})` }
             ].map(tab => (
@@ -380,7 +382,6 @@ export default function Home({ onOpenScorecard }) {
               onClick={() => navigate(`/problem/${q.id}`)}
               style={{
                 display: 'grid',
-                gridTemplateColumns: '76px 1fr auto auto',
                 alignItems: 'center',
                 gap: '1rem',
                 cursor: 'pointer',

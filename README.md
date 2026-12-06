@@ -1,4 +1,10 @@
-# React + Vite
+# examCODE
+
+The dashboard opens on **List, Set & Map**, a Java practice paper with 15 coding exercises. Use **Settings → Other papers** to show more papers on this browser.
+
+## Practice offline
+
+With the project dependencies and a JDK installed, set `APP_PASSWORD` in `.env` and run `npm run dev`. Open the local address Vite prints and log in using that password. The editor is served locally, and Run and Submit use the installed JDK. The hosted site uses an online runner.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

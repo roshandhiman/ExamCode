@@ -1,23 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import Editor from '@monaco-editor/react';
 import { 
   Play, Send, CheckCircle, XCircle, Loader, Terminal as TerminalIcon, 
   AlertTriangle, X, ChevronLeft, ChevronRight, Lock, Copy, RotateCcw, 
-  Award, Eye, EyeOff, Sparkles, Check, Maximize2, Minimize2
+  Award, Eye, Sparkles, Check, Maximize2, Minimize2
 } from 'lucide-react';
 import { getPracticePapers, getUserProgress, saveQuestionProgress, saveDraftCode } from '../data/questions';
 import { executeCode } from '../services/piston';
 
+const Editor = lazy(() => import('../components/JavaEditor'));
+
 export default function Problem() {
   const { id } = useParams();
+  return <QuestionWorkspace key={id} questionId={Number(id)} />;
+}
+
+function QuestionWorkspace({ questionId }) {
   const navigate = useNavigate();
-  const editorRef = useRef(null);
-  const codeRef = useRef('');
 
   const papers = getPracticePapers();
-  const questionId = parseInt(id) || 501;
 
   let currentPaper = papers[0];
   let question = null;
@@ -35,12 +37,12 @@ export default function Problem() {
   const [isRunning, setIsRunning] = useState(false);
   const [runningSingleIndex, setRunningSingleIndex] = useState(null);
   const [copied, setCopied] = useState(false);
-  const [isTextareaMode, setIsTextareaMode] = useState(false);
+  const [isTextareaMode, setIsTextareaMode] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showMainModal, setShowMainModal] = useState(false);
 
   // Custom Input State
-  const [customInput, setCustomInput] = useState('');
+  const [customInput, setCustomInput] = useState(question?.sampleInput || '');
   const [customResult, setCustomResult] = useState(null);
   const [isCustomRunning, setIsCustomRunning] = useState(false);
 
@@ -94,47 +96,14 @@ export default function Problem() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [question, navigate]);
 
-  // Initial code getter
-  const getInitialCode = () => {
-    if (!question) return '        ';
-    const progress = getUserProgress();
-    const saved = progress[question.id];
-    return (saved && saved.userCode !== undefined) ? saved.userCode : (question.starterUserCode || '        ');
-  };
+  const [code, setCode] = useState(() => getUserProgress()[questionId]?.userCode ?? question?.starterUserCode ?? '');
 
-  // Instant draft auto-save handler on every character edit
-  const handleCodeChange = (newCode) => {
-    codeRef.current = newCode;
-    if (question && question.type !== 'mcq') {
-      saveDraftCode(question.id, newCode);
-    }
+  const handleCodeChange = (value) => {
+    setCode(value);
+    saveDraftCode(questionId, value);
   };
-
-  // Load question and previous saved code if available
-  useEffect(() => {
-    if (question) {
-      if (question.type === 'mcq') {
-        const progress = getUserProgress();
-        setSelectedMcqOption(progress[question.id]?.userCode || null);
-      } else {
-        const initialCode = getInitialCode();
-        codeRef.current = initialCode;
-        if (editorRef.current) {
-          editorRef.current.setValue(initialCode);
-        }
-        setResults(null);
-        setActiveTab(0);
-        setCustomResult(null);
-        // Pre-fill sample input into custom input
-        if (question.sampleInput) {
-          setCustomInput(question.sampleInput);
-        }
-      }
-    }
-  }, [questionId]);
 
   const handleEditorDidMount = (editor, monaco) => {
-    editorRef.current = editor;
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {});
   };
 
@@ -194,18 +163,9 @@ export default function Problem() {
     return cleanLines.join('\n');
   };
 
-  const getCurrentUserCode = () => {
-    if (editorRef.current) {
-      return editorRef.current.getValue();
-    }
-    return codeRef.current || getInitialCode();
-  };
-
   // Ultra-Fast Parallel Execution Runner
   const executeTestCases = async (testcasesToRun) => {
-    const currentCode = getCurrentUserCode();
-    codeRef.current = currentCode;
-    const fullCode = getFullCode(currentCode);
+    const fullCode = getFullCode(code);
 
     // Run all test cases in PARALLEL via Promise.all!
     const responses = await Promise.all(
@@ -280,9 +240,7 @@ export default function Problem() {
 
     setIsRunning(true);
     setRunningSingleIndex(index);
-    const currentCode = getCurrentUserCode();
-    codeRef.current = currentCode;
-    const fullCode = getFullCode(currentCode);
+    const fullCode = getFullCode(code);
 
     try {
       const response = await executeCode('java', fullCode, tc.input);
@@ -331,11 +289,11 @@ export default function Problem() {
           passedAll: passedCount === allCases.length,
           passCount: passedCount,
           totalCount: allCases.length,
-          compileError: errorOutput && response.compile?.code !== 0 ? errorMessage : null
+          compileError: errorOutput && response.compile && response.compile.code !== 0 ? errorMessage : null
         };
       });
     } catch (err) {
-      setResults({ compileError: err.message || 'Execution failed' });
+      setResults({ executionError: err.message || 'Execution failed' });
     } finally {
       setIsRunning(false);
       setRunningSingleIndex(null);
@@ -346,9 +304,7 @@ export default function Problem() {
   const handleRunCustom = async () => {
     setIsCustomRunning(true);
     setCustomResult(null);
-    const currentCode = getCurrentUserCode();
-    codeRef.current = currentCode;
-    const fullCode = getFullCode(currentCode);
+    const fullCode = getFullCode(code);
 
     try {
       const startTime = Date.now();
@@ -405,7 +361,7 @@ export default function Problem() {
       const res = await executeTestCases(allCases);
       setResults(res);
     } catch (err) {
-      setResults({ compileError: err.message || 'Execution failed' });
+      setResults({ executionError: err.message || 'Execution failed' });
     } finally {
       setIsRunning(false);
     }
@@ -434,7 +390,7 @@ export default function Problem() {
         }
 
         saveQuestionProgress(question.id, {
-          userCode: getCurrentUserCode(),
+          userCode: code,
           marksEarned,
           totalMarks: question.marks,
           passedCount: res.passCount,
@@ -443,14 +399,14 @@ export default function Problem() {
         });
       }
     } catch (err) {
-      setSubmitResults({ compileError: err.message || 'Submission failed' });
+      setSubmitResults({ executionError: err.message || 'Submission failed' });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(getFullCode(getCurrentUserCode()));
+    navigator.clipboard.writeText(getFullCode(code));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -458,13 +414,7 @@ export default function Problem() {
   const handleResetCode = () => {
     if (window.confirm("Reset your solution code to the blank template?")) {
       const blankCode = question.starterUserCode || '        ';
-      codeRef.current = blankCode;
-      if (editorRef.current) {
-        editorRef.current.setValue(blankCode);
-      }
-      if (question) {
-        saveDraftCode(question.id, blankCode);
-      }
+      handleCodeChange(blankCode);
     }
   };
 
@@ -877,26 +827,9 @@ export default function Problem() {
       </div>
 
       {/* Right Column: Code Editor & Execution Results */}
-      <div className="problem-right">
+      <div className={`problem-right${isFullscreen ? ' is-fullscreen' : ''}`}>
         {/* Right Panel: Interactive Code Editor & Test Console */}
-        <div 
-          style={isFullscreen ? {
-            position: 'fixed',
-            inset: 0,
-            zIndex: 99999,
-            background: '#141416',
-            display: 'flex',
-            flexDirection: 'column',
-            padding: '1rem'
-          } : { 
-            flex: '0 0 58%',
-            display: 'flex', 
-            flexDirection: 'column', 
-            minWidth: '350px',
-            minHeight: 0,
-            overflow: 'hidden'
-          }}
-        >
+        <div className="editor-container" style={{ minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
           {/* Editor Header Bar */}
           <div className="editor-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem', padding: '0.5rem 0.75rem', background: '#171b28', borderBottom: '2px solid #090b10' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
@@ -983,7 +916,7 @@ export default function Problem() {
               <button 
                 className="btn btn-primary" 
                 onClick={handleRun} 
-                disabled={isRunning || isSubmitting}
+                disabled={isRunning || isCustomRunning || isSubmitting}
                 style={{ padding: '0.32rem 0.65rem', fontSize: '0.72rem' }}
               >
                 {isRunning ? <Loader size={13} className="spinner" /> : <Play size={13} />}
@@ -993,7 +926,7 @@ export default function Problem() {
               <button 
                 className="btn btn-emerald" 
                 onClick={handleSubmit} 
-                disabled={isRunning || isSubmitting}
+                disabled={isRunning || isCustomRunning || isSubmitting}
                 style={{ 
                   padding: '0.32rem 0.7rem',
                   fontSize: '0.72rem',
@@ -1029,17 +962,18 @@ export default function Problem() {
             </div>
 
             {/* Middle Editable Code Area */}
-            <div style={{ minHeight: isFullscreen ? 'calc(100vh - 280px)' : '380px', flex: 1, position: 'relative' }}>
+            <div style={{ minHeight: '260px', flex: 1, position: 'relative' }}>
               {isTextareaMode ? (
                 <textarea
                   key={`textarea-${question.id}`}
-                  defaultValue={getInitialCode()}
+                  value={code}
                   onChange={(e) => handleCodeChange(e.target.value)}
+                  aria-label="Java solution"
                   placeholder="Type your Java code logic here..."
                   style={{
                     width: '100%',
                     height: '100%',
-                    minHeight: isFullscreen ? 'calc(100vh - 280px)' : '380px',
+                    minHeight: '260px',
                     background: '#121214',
                     color: '#f8f8f2',
                     border: 'none',
@@ -1053,36 +987,38 @@ export default function Problem() {
                   }}
                 />
               ) : (
-                <Editor
-                  key={`monaco-${question.id}`}
-                  height="100%"
-                  language="java"
-                  theme="vs-dark"
-                  defaultValue={getInitialCode()}
-                  onChange={(val) => handleCodeChange(val || '')}
-                  onMount={handleEditorDidMount}
-                  options={{
-                    minimap: { enabled: false },
-                    fontSize: 14,
-                    fontFamily: "'Fira Code', 'JetBrains Mono', monospace",
-                    lineNumbers: (num) => (num + prefixLineCount).toString(),
-                    lineNumbersMinChars: 3,
-                    scrollBeyondLastLine: false,
-                    automaticLayout: true,
-                    tabSize: 4,
-                    padding: { top: 8, bottom: 8 },
-                    renderLineHighlight: 'all',
-                    quickSuggestions: false,
-                    suggestOnTriggerCharacters: false,
-                    acceptSuggestionOnEnter: "off",
-                    tabCompletion: "off",
-                    snippetSuggestions: "none",
-                    wordBasedSuggestions: "off",
-                    scrollbar: {
-                      alwaysConsumeMouseWheel: false
-                    }
-                  }}
-                />
+                <Suspense fallback={<p>Loading Java editor…</p>}>
+                  <Editor
+                    key={`monaco-${question.id}`}
+                    height="100%"
+                    language="java"
+                    theme="vs-dark"
+                    value={code}
+                    onChange={(val) => handleCodeChange(val || '')}
+                    onMount={handleEditorDidMount}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 14,
+                      fontFamily: "'Fira Code', 'JetBrains Mono', monospace",
+                      lineNumbers: (num) => (num + prefixLineCount).toString(),
+                      lineNumbersMinChars: 3,
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                      tabSize: 4,
+                      padding: { top: 8, bottom: 8 },
+                      renderLineHighlight: 'all',
+                      quickSuggestions: false,
+                      suggestOnTriggerCharacters: false,
+                      acceptSuggestionOnEnter: "off",
+                      tabCompletion: "off",
+                      snippetSuggestions: "none",
+                      wordBasedSuggestions: "off",
+                      scrollbar: {
+                        alwaysConsumeMouseWheel: false
+                      }
+                    }}
+                  />
+                </Suspense>
               )}
             </div>
 
@@ -1111,7 +1047,9 @@ export default function Problem() {
 
           {!isRunning && results && (
             <>
-              {results.compileError ? (
+              {results.executionError ? (
+                <div className="status-banner wrong" role="alert">{results.executionError}</div>
+              ) : results.compileError ? (
                 <div className="status-banner wrong" style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}>
                   <AlertTriangle size={16} /> Compilation Error
                 </div>
@@ -1171,7 +1109,7 @@ export default function Problem() {
               <button
                 className="btn"
                 onClick={() => handleRunSingleCase(activeTab)}
-                disabled={isRunning || isSubmitting}
+                disabled={isRunning || isCustomRunning || isSubmitting}
                 style={{ padding: '0.2rem 0.55rem', fontSize: '0.75rem', gap: '0.3rem', color: 'var(--accent-primary)' }}
                 title={`Run only Case ${activeTab + 1} instantly`}
               >
@@ -1360,7 +1298,9 @@ export default function Problem() {
 
             {!isSubmitting && submitResults && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-                {submitResults.compileError ? (
+                {submitResults.executionError ? (
+                  <p className="status-banner wrong" role="alert">{submitResults.executionError}</p>
+                ) : submitResults.compileError ? (
                   <div style={{ textAlign: 'center' }}>
                     <AlertTriangle size={56} color="var(--fail)" style={{ margin: '0 auto' }} />
                     <h2 style={{ color: 'var(--fail)', fontSize: '1.8rem', marginTop: '0.5rem' }}>Compile Error</h2>

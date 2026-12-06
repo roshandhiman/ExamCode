@@ -1,7 +1,10 @@
 import { collectionsPaper } from './collectionsPaper.js';
 import { threadsPaper } from './threadsPaper.js';
 
+import { featuredPaperId, listSetMapPaper } from './listSetMapPaper.js';
+
 export const practiceTestPapers = [
+listSetMapPaper,
 collectionsPaper,
 threadsPaper,
 {
@@ -5909,7 +5912,8 @@ Invalid Marks: xyz`,
 
 // Active Paper Helper
 export const getActivePaperId = () => {
-  return localStorage.getItem('active_paper_id') || 'collections-paper';
+  const saved = localStorage.getItem('active_paper_id');
+  return getVisiblePapers().some(p => p.id === saved) ? saved : featuredPaperId;
 };
 
 export const setActivePaperId = (paperId) => {
@@ -5931,7 +5935,7 @@ export const getPracticePapers = () => {
     try {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.some(p => p.id === 'sample-paper-1')) {
-        return parsed;
+        return [listSetMapPaper, ...parsed.filter(p => p.id !== featuredPaperId)];
       }
     } catch (e) {
       console.error("Failed to parse stored practice papers", e);
@@ -5944,6 +5948,23 @@ export const savePracticePapers = (papers) => {
   localStorage.setItem('practice_papers_version', PAPERS_DATA_VERSION);
   localStorage.setItem('practice_papers_data', JSON.stringify(papers));
 };
+
+// Visibility is a display preference. The full library and its drafts stay available.
+export function getVisiblePapers(papers = getPracticePapers()) {
+  let ids;
+  try {
+    ids = JSON.parse(localStorage.getItem('visible_extra_paper_ids'));
+  } catch {
+    ids = [];
+  }
+  return papers.filter(p => p.id === featuredPaperId || (Array.isArray(ids) && ids.includes(p.id)));
+}
+
+export function saveVisiblePaperIds(ids) {
+  localStorage.setItem('visible_extra_paper_ids', JSON.stringify(ids.filter(id => id !== featuredPaperId)));
+  setActivePaperId(getActivePaperId());
+  window.dispatchEvent(new Event('storage'));
+}
 
 // Backward compatibility helper
 export const getQuestionsData = () => getPracticePapers();

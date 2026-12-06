@@ -1,113 +1,66 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import fs from 'fs'
+import fs from 'node:fs/promises'
+import os from 'node:os'
 import path from 'path'
-import { exec, spawn } from 'child_process'
+import { execFile } from 'node:child_process'
+
+function runProcess(command, args, cwd, stdin, timeout) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(command, args, {
+      cwd, timeout, killSignal: 'SIGKILL', maxBuffer: 1024 * 1024,
+      env: { PATH: process.env.PATH, LANG: 'en_US.UTF-8', JAVA_HOME: process.env.JAVA_HOME }
+    }, (error, stdout, stderr) => {
+      if (error?.code === 'ENOENT') return reject(new Error(`Install ${command} to run this exercise locally.`));
+      if (error?.killed) return resolve({ code: 124, stdout, stderr: 'Time limit exceeded.' });
+      resolve({ code: error ? Number(error.code) || 1 : 0, stdout, stderr: stderr || error?.message || '' });
+    });
+    // A program may finish without consuming all of its input.
+    child.stdin.on('error', error => { if (error.code !== 'EPIPE') reject(error); });
+    child.stdin.end(stdin);
+  });
+}
 
 function localExecutorPlugin() {
   return {
     name: 'local-executor',
     configureServer(server) {
-      server.middlewares.use('/api/execute', (req, res) => {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          return res.end(JSON.stringify({ error: 'Method not allowed' }));
+      server.middlewares.use('/api/execute', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        function send(status, payload) {
+          res.statusCode = status;
+          res.end(JSON.stringify(payload));
         }
+        if (req.method !== 'POST') return send(405, { message: 'Method not allowed' });
+        const { extractToken, verifySignedToken } = await import('./api/_auth.js');
+        if (!verifySignedToken(extractToken(req))) return send(401, { message: 'Please log in again.' });
 
-        let body = '';
-        req.on('data', chunk => { body += chunk.toString(); });
-        req.on('end', async () => {
-          try {
-            const { language, code, stdin } = JSON.parse(body);
-
-            const tmpDir = path.join(process.cwd(), 'node_modules', '.tmp_exec', Date.now().toString() + '_' + Math.random().toString(36).substring(2, 7));
-            fs.mkdirSync(tmpDir, { recursive: true });
-
-            if (language === 'java') {
-              const pubMatch = code.match(/public\s+class\s+([A-Za-z0-9_]+)/);
-              const mainMatch = code.match(/class\s+Main\b/) ? ['class Main', 'Main'] : null;
-              const match = pubMatch || mainMatch || code.match(/class\s+([A-Za-z0-9_]+)/);
-              const className = match ? match[1] : 'Main';
-              const filePath = path.join(tmpDir, `${className}.java`);
-              fs.writeFileSync(filePath, code);
-
-              exec(`javac "${filePath}"`, { cwd: tmpDir }, (compileErr, stdout, stderr) => {
-                if (compileErr) {
-                  fs.rmSync(tmpDir, { recursive: true, force: true });
-                  res.setHeader('Content-Type', 'application/json');
-                  return res.end(JSON.stringify({
-                    compile: { code: 1, stderr: (stderr || compileErr.message).trim() }
-                  }));
-                }
-
-                const child = spawn('java', ['-cp', tmpDir, className], { cwd: tmpDir });
-                let runStdout = '';
-                let runStderr = '';
-                let timedOut = false;
-
-                const timer = setTimeout(() => {
-                  timedOut = true;
-                  try { child.kill('SIGKILL'); } catch (err) {}
-                }, 5000);
-
-                if (stdin) {
-                  child.stdin.write(stdin);
-                  child.stdin.end();
-                }
-
-                child.stdout.on('data', d => { runStdout += d.toString(); });
-                child.stderr.on('data', d => { runStderr += d.toString(); });
-
-                child.on('close', exitCode => {
-                  clearTimeout(timer);
-                  fs.rmSync(tmpDir, { recursive: true, force: true });
-                  res.setHeader('Content-Type', 'application/json');
-                  if (timedOut) {
-                    return res.end(JSON.stringify({
-                      compile: { code: 0 },
-                      run: { code: 124, stdout: runStdout, stderr: 'Time Limit Exceeded (5s)' }
-                    }));
-                  }
-                  return res.end(JSON.stringify({
-                    compile: { code: 0 },
-                    run: { code: exitCode, stdout: runStdout, stderr: runStderr }
-                  }));
-                });
-              });
-            } else if (language === 'python') {
-              const filePath = path.join(tmpDir, 'script.py');
-              fs.writeFileSync(filePath, code);
-
-              const child = spawn('python3', [filePath], { cwd: tmpDir });
-              let runStdout = '';
-              let runStderr = '';
-
-              if (stdin) {
-                child.stdin.write(stdin);
-                child.stdin.end();
-              }
-
-              child.stdout.on('data', d => { runStdout += d.toString(); });
-              child.stderr.on('data', d => { runStderr += d.toString(); });
-
-              child.on('close', exitCode => {
-                fs.rmSync(tmpDir, { recursive: true, force: true });
-                res.setHeader('Content-Type', 'application/json');
-                return res.end(JSON.stringify({
-                  compile: { code: 0 },
-                  run: { code: exitCode, stdout: runStdout, stderr: runStderr }
-                }));
-              });
-            } else {
-              res.setHeader('Content-Type', 'application/json');
-              return res.end(JSON.stringify({ message: `Language ${language} not supported locally` }));
-            }
-          } catch (e) {
-            res.statusCode = 500;
-            res.setHeader('Content-Type', 'application/json');
-            return res.end(JSON.stringify({ message: e.message }));
+        let dir;
+        try {
+          const chunks = [];
+          for await (const chunk of req) chunks.push(chunk);
+          const { language, code, stdin = '' } = JSON.parse(Buffer.concat(chunks).toString());
+          if (!['java', 'python'].includes(language) || typeof code !== 'string' || typeof stdin !== 'string') {
+            return send(400, { message: 'Invalid execution request.' });
           }
-        });
+          dir = await fs.mkdtemp(path.join(os.tmpdir(), 'examcode-'));
+          if (language === 'python') {
+            await fs.writeFile(path.join(dir, 'script.py'), code);
+            return send(200, { compile: { code: 0 }, run: await runProcess('python3', ['script.py'], dir, stdin, 5000) });
+          }
+
+          const className = code.match(/public\s+class\s+([A-Za-z_$][\w$]*)/)?.[1] || 'Main';
+          const filename = className + '.java';
+          await fs.writeFile(path.join(dir, filename), code);
+          const compile = await runProcess('javac', ['-encoding', 'UTF-8', filename], dir, '', 10000);
+          if (compile.code !== 0) return send(200, { compile });
+          const run = await runProcess('java', ['-cp', dir, className], dir, stdin, 5000);
+          return send(200, { compile, run });
+        } catch (error) {
+          return send(error instanceof SyntaxError ? 400 : 500, { message: error.message });
+        } finally {
+          if (dir) await fs.rm(dir, { recursive: true, force: true });
+        }
       });
 
       server.middlewares.use('/api/auth', (req, res) => {

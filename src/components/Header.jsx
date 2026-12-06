@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Award, Settings, CheckCircle2, ChevronDown, Lock, BookOpen, Sword } from 'lucide-react';
-import { getPracticePapers, getUserProgress, getActivePaperId, setActivePaperId } from '../data/questions';
+import { Award, Layers, Settings, CheckCircle2, ChevronDown, Lock, BookOpen, Sword } from 'lucide-react';
+import { getVisiblePapers, getPracticePapers, getUserProgress, getActivePaperId, setActivePaperId } from '../data/questions';
 import { getPlayerStats } from '../utils/gamify';
 
 export default function Header({ onOpenScorecard, onLockSite, userName }) {
   const navigate = useNavigate();
   const location = useLocation();
   const papers = getPracticePapers();
+  const visiblePapers = getVisiblePapers(papers);
   const [activeId, setActiveId] = useState(getActivePaperId());
   const [progress, setProgress] = useState(getUserProgress());
 
@@ -66,8 +67,9 @@ export default function Header({ onOpenScorecard, onLockSite, userName }) {
         </Link>
 
         {/* Paper Switcher Inventory Slot */}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+        {visiblePapers.length > 1 && <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
           <select
+            aria-label="Active paper"
             value={activeId}
             onChange={handlePaperChange}
             className="pixel-font"
@@ -84,14 +86,14 @@ export default function Header({ onOpenScorecard, onLockSite, userName }) {
               boxShadow: '2px 2px 0 #080a0f'
             }}
           >
-            {papers.map(p => (
+            {visiblePapers.map(p => (
               <option key={p.id} value={p.id}>
                 [{p.day}] {p.title}
               </option>
             ))}
           </select>
           <ChevronDown size={14} style={{ position: 'absolute', right: '8px', pointerEvents: 'none', color: 'var(--text-muted)' }} />
-        </div>
+        </div>}
       </div>
 
       <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -190,8 +192,10 @@ export default function Header({ onOpenScorecard, onLockSite, userName }) {
           <CheckCircle2 size={14} /> Scorecard
         </button>
 
+        <Link to="/settings" className="btn"><Settings size={15} /> Settings</Link>
+
         <Link to="/admin" className="btn" title="Paper Manager" style={{ padding: '0.42rem' }}>
-          <Settings size={15} />
+          <Layers size={15} />
         </Link>
 
         {onLockSite && (

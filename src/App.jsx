@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
+import PaperSettings from './pages/PaperSettings';
 import Home from './pages/Home';
 import Problem from './pages/Problem';
 import Admin from './pages/Admin';
@@ -245,6 +246,7 @@ function App() {
             <Route path="/paper/:paperId" element={<Home onOpenScorecard={() => setShowScorecard(true)} />} />
             <Route path="/problem/:id" element={<Problem />} />
             <Route path="/paper/:paperId/question/:id" element={<Problem />} />
+            <Route path="/settings" element={<PaperSettings />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/oop-notes" element={<OopNotes />} />
           </Routes>
