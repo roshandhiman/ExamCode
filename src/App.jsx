@@ -232,14 +232,14 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-main)' }}>
+      <div style={{ height: '100vh', minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-main)' }}>
         <Header 
           userName={userName}
           onOpenScorecard={() => setShowScorecard(true)} 
           onLockSite={handleLockSite}
         />
         
-        <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           <Routes>
             <Route path="/" element={<Home onOpenScorecard={() => setShowScorecard(true)} />} />
             <Route path="/paper/:paperId" element={<Home onOpenScorecard={() => setShowScorecard(true)} />} />

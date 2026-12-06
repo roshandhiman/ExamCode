@@ -216,7 +216,9 @@ button {
 /* Problem Split View */
 .problem-layout {
   display: flex;
-  height: calc(100vh - 66px);
+  flex: 1;
+  min-height: 0;
+  height: calc(100vh - 110px);
   overflow: hidden;
 }
 

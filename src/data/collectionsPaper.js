@@ -2,587 +2,21 @@ export const collectionsPaper = {
   id: "collections-paper",
   day: "Day 7",
   title: "Collections Master (List • Set • Map • Queue)",
-  subtitle: "Continuous Evaluation 2 (L16–L25) • 25 MCQs + 15 Java Coding Quests",
-  totalMarks: 115,
-  passingMarks: 46,
+  subtitle: "100% Pure Java Coding • 32 Real TestPad Quests (L16–L25)",
+  totalMarks: 190,
+  passingMarks: 76,
   examDate: "CE-2 Prep: L16–L25",
   instructions: [
-    "Contains 40 Questions: 25 Rapid MCQs (1 Mark each) + 15 Java Coding Problems (5 & 10 Marks).",
-    "Covers List (ArrayList, LinkedList), Set (HashSet, LinkedHashSet, TreeSet), Map (HashMap, LinkedHashMap, TreeMap).",
-    "Includes Queue, Deque, PriorityQueue, Iterator/ListIterator, Comparable/Comparator & Collections utility methods.",
-    "All Java coding test cases are 100% visible and executed in parallel."
+    "Contains 32 Pure Java Coding Questions (Q1–Q26: 5 Marks each, Q27–Q32: 10 Marks each = 190 Marks).",
+    "Covers ArrayList, LinkedList, HashSet, LinkedHashSet, TreeSet, HashMap, LinkedHashMap, TreeMap.",
+    "Includes Queue, ArrayDeque, PriorityQueue, Iterator/ListIterator, Comparable/Comparator & Collections utilities.",
+    "All test cases are 100% visible and compiled/executed via the fast server runner."
   ],
   questions: [
-    // ==================== SECTION A: 25 MCQs (1 Mark each) ====================
     {
       id: 1001,
       paperId: "collections-paper",
       number: "Q1",
-      type: "mcq",
-      title: "ArrayList vs LinkedList Access",
-      category: "ArrayList & LinkedList",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Choosing between ArrayList and LinkedList for random index reads.",
-      concept: "Time complexity of get(index) in List implementations",
-      statement: "An application stores 100,000 student records and performs frequent random lookups using list.get(index) with very rare insertions in the middle. Which collection is most appropriate and what is its get(index) complexity?",
-      options: [
-        "ArrayList — O(1) random access",
-        "LinkedList — O(1) random access",
-        "ArrayList — O(n) random access",
-        "LinkedList — O(log n) random access"
-      ],
-      correctAnswer: "ArrayList — O(1) random access",
-      explanation: "ArrayList is backed by a contiguous dynamic array, giving O(1) index access, whereas LinkedList must traverse nodes in O(n)."
-    },
-    {
-      id: 1002,
-      paperId: "collections-paper",
-      number: "Q2",
-      type: "mcq",
-      title: "LinkedList Interfaces",
-      category: "ArrayList & LinkedList",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Interfaces implemented by java.util.LinkedList.",
-      concept: "List and Deque dual implementation",
-      statement: "Which pair of core Collection interfaces does java.util.LinkedList implement directly?",
-      options: [
-        "List and Deque",
-        "List and Set",
-        "Set and Queue",
-        "SortedSet and List"
-      ],
-      correctAnswer: "List and Deque",
-      explanation: "LinkedList implements both List<E> and Deque<E> (which extends Queue<E>), supporting both indexed operations and double-ended queue operations."
-    },
-    {
-      id: 1003,
-      paperId: "collections-paper",
-      number: "Q3",
-      type: "mcq",
-      title: "List.remove() Overload Trap",
-      category: "ArrayList & LinkedList",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Classic Java exam trap with ArrayList<Integer>.remove().",
-      concept: "remove(int index) vs remove(Object o)",
-      statement: "What is the output of the following Java code?",
-      codeSnippet: `List<Integer> list = new ArrayList<>(Arrays.asList(10, 20, 30, 40));
-list.remove(2);
-System.out.println(list);`,
-      options: [
-        "[10, 20, 40]",
-        "[10, 30, 40]",
-        "[10, 20, 30]",
-        "IndexOutOfBoundsException"
-      ],
-      correctAnswer: "[10, 20, 40]",
-      explanation: "Passing primitive int 2 calls remove(int index), removing the element at index 2 (which is 30). To remove value 2, use Integer.valueOf(2)."
-    },
-    {
-      id: 1004,
-      paperId: "collections-paper",
-      number: "Q4",
-      type: "mcq",
-      title: "ArrayList vs LinkedList Insertions",
-      category: "ArrayList & LinkedList",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "When LinkedList outperforms ArrayList.",
-      concept: "Head/tail insertion and deletion without array shifting",
-      statement: "Which operation is O(1) in LinkedList (using addFirst/removeFirst) but O(n) in ArrayList?",
-      options: [
-        "Inserting or deleting at index 0",
-        "Accessing an element at index n/2",
-        "Appending at the end when capacity is available",
-        "Checking size() of the list"
-      ],
-      correctAnswer: "Inserting or deleting at index 0",
-      explanation: "ArrayList shifts all subsequent elements right/left on index 0 insertion/removal (O(n)), while LinkedList only updates head pointers (O(1))."
-    },
-    {
-      id: 1005,
-      paperId: "collections-paper",
-      number: "Q5",
-      type: "mcq",
-      title: "HashSet Contract",
-      category: "HashSet & LinkedHashSet",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "How HashSet detects duplicate objects.",
-      concept: "hashCode() and equals() contract in HashSet",
-      statement: "Which two methods of an object does HashSet rely on to prevent duplicate elements?",
-      options: [
-        "hashCode() and equals()",
-        "compareTo() and toString()",
-        "compare() and clone()",
-        "equals() and compareTo()"
-      ],
-      correctAnswer: "hashCode() and equals()",
-      explanation: "HashSet is backed by a HashMap. It uses hashCode() to find the bucket and equals() to check equality inside the bucket."
-    },
-    {
-      id: 1006,
-      paperId: "collections-paper",
-      number: "Q6",
-      type: "mcq",
-      title: "Choosing the Right Set",
-      category: "HashSet & LinkedHashSet",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Use-case selection among HashSet, LinkedHashSet, and TreeSet.",
-      concept: "Insertion-order preservation with uniqueness",
-      statement: "You need to store unique user login IDs in the exact order they first logged in, with O(1) lookup time. Which Set should you choose?",
-      options: [
-        "LinkedHashSet",
-        "HashSet",
-        "TreeSet",
-        "ArrayList"
-      ],
-      correctAnswer: "LinkedHashSet",
-      explanation: "LinkedHashSet combines a hash table (O(1) lookup, unique elements) with a doubly-linked list to preserve insertion order."
-    },
-    {
-      id: 1007,
-      paperId: "collections-paper",
-      number: "Q7",
-      type: "mcq",
-      title: "TreeSet Null Trap",
-      category: "TreeSet",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Behavior of null insertion in TreeSet vs HashSet.",
-      concept: "TreeSet comparison requirement and NullPointerException",
-      statement: "What happens when you execute the following snippet?",
-      codeSnippet: `Set<String> set = new TreeSet<>();
-set.add("Java");
-set.add(null);
-System.out.println(set);`,
-      options: [
-        "Throws NullPointerException at runtime",
-        "Prints [null, Java]",
-        "Prints [Java, null]",
-        "Compile-time error"
-      ],
-      correctAnswer: "Throws NullPointerException at runtime",
-      explanation: "TreeSet compares elements using compareTo()/Comparator during insertion. Comparing null throws NullPointerException."
-    },
-    {
-      id: 1008,
-      paperId: "collections-paper",
-      number: "Q8",
-      type: "mcq",
-      title: "TreeSet Navigable Methods",
-      category: "TreeSet",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Using ceiling() and higher() on TreeSet.",
-      concept: "NavigableSet ceiling vs higher",
-      statement: "Given TreeSet<Integer> ts = new TreeSet<>(Arrays.asList(10, 20, 30, 40)); what does ts.ceiling(20) + \" \" + ts.higher(20) print?",
-      options: [
-        "20 30",
-        "30 30",
-        "20 20",
-        "10 30"
-      ],
-      correctAnswer: "20 30",
-      explanation: "ceiling(x) returns the least element >= x (20), while higher(x) returns the least element strictly > x (30)."
-    },
-    {
-      id: 1009,
-      paperId: "collections-paper",
-      number: "Q9",
-      type: "mcq",
-      title: "HashSet Duplicate Return Value",
-      category: "HashSet & LinkedHashSet",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Return type and value of Set.add().",
-      concept: "Boolean return value of Set.add()",
-      statement: "What does the following code print?",
-      codeSnippet: `Set<String> s = new HashSet<>();
-System.out.print(s.add("A") + " ");
-System.out.print(s.add("B") + " ");
-System.out.print(s.add("A"));`,
-      options: [
-        "true true false",
-        "true true true",
-        "true false true",
-        "Throws IllegalArgumentException"
-      ],
-      correctAnswer: "true true false",
-      explanation: "Set.add() returns true if the element was not already present, and false if it was a duplicate."
-    },
-    {
-      id: 1010,
-      paperId: "collections-paper",
-      number: "Q10",
-      type: "mcq",
-      title: "HashMap put() Return Value",
-      category: "HashMap & LinkedHashMap",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "What map.put(k, v) returns when key already exists.",
-      concept: "HashMap put semantics",
-      statement: "What is printed by the following code?",
-      codeSnippet: `Map<String, Integer> map = new HashMap<>();
-System.out.print(map.put("K", 10) + " ");
-System.out.print(map.put("K", 25));`,
-      options: [
-        "null 10",
-        "10 25",
-        "null 25",
-        "true false"
-      ],
-      correctAnswer: "null 10",
-      explanation: "Map.put() returns the previous value associated with the key, or null if there was no mapping before."
-    },
-    {
-      id: 1011,
-      paperId: "collections-paper",
-      number: "Q11",
-      type: "mcq",
-      title: "HashMap Null Keys & Values",
-      category: "HashMap & LinkedHashMap",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Null support in HashMap vs TreeMap.",
-      concept: "Null allowances across Map implementations",
-      statement: "Which statement is TRUE regarding null keys in Java Map implementations?",
-      options: [
-        "HashMap and LinkedHashMap allow 1 null key; TreeMap throws NullPointerException",
-        "HashMap allows multiple null keys; TreeMap allows 1 null key",
-        "None of HashMap, LinkedHashMap, or TreeMap allow null keys",
-        "TreeMap allows 1 null key if it is the first entry"
-      ],
-      correctAnswer: "HashMap and LinkedHashMap allow 1 null key; TreeMap throws NullPointerException",
-      explanation: "HashMap and LinkedHashMap permit one null key and multiple null values. TreeMap forbids null keys in natural ordering."
-    },
-    {
-      id: 1012,
-      paperId: "collections-paper",
-      number: "Q12",
-      type: "mcq",
-      title: "LinkedHashMap Access Order",
-      category: "HashMap & LinkedHashMap",
-      difficulty: "Hard",
-      marks: 1,
-      tagline: "How LinkedHashMap supports LRU caches.",
-      concept: "LinkedHashMap(capacity, loadFactor, accessOrder)",
-      statement: "What does the following code output?",
-      codeSnippet: `Map<Integer, String> m = new LinkedHashMap<>(16, 0.75f, true);
-m.put(1, "A");
-m.put(2, "B");
-m.put(3, "C");
-m.get(1);
-System.out.println(m.keySet());`,
-      options: [
-        "[2, 3, 1]",
-        "[1, 2, 3]",
-        "[3, 2, 1]",
-        "[1, 3, 2]"
-      ],
-      correctAnswer: "[2, 3, 1]",
-      explanation: "Passing accessOrder=true makes LinkedHashMap move any accessed key (via get or put) to the end (most recently used position)."
-    },
-    {
-      id: 1013,
-      paperId: "collections-paper",
-      number: "Q13",
-      type: "mcq",
-      title: "TreeMap Key Ordering",
-      category: "TreeMap",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "How entries are ordered inside a TreeMap.",
-      concept: "TreeMap Red-Black Tree sorting by keys",
-      statement: "A TreeMap stores entries sorted by:",
-      options: [
-        "Keys in ascending natural order (or custom Comparator)",
-        "Values in ascending order",
-        "Insertion order of keys",
-        "Hash code of keys"
-      ],
-      correctAnswer: "Keys in ascending natural order (or custom Comparator)",
-      explanation: "TreeMap implements NavigableMap/SortedMap and always keeps keys sorted in O(log n) using a Red-Black Tree."
-    },
-    {
-      id: 1014,
-      paperId: "collections-paper",
-      number: "Q14",
-      type: "mcq",
-      title: "Map getOrDefault & merge",
-      category: "HashMap & LinkedHashMap",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Clean frequency counting with Map methods.",
-      concept: "Map.merge() and getOrDefault()",
-      statement: "What is the output of this code?",
-      codeSnippet: `Map<String, Integer> freq = new TreeMap<>();
-for (String s : new String[]{"b", "a", "b", "c", "a"}) {
-    freq.merge(s, 1, Integer::sum);
-}
-System.out.println(freq);`,
-      options: [
-        "{a=2, b=2, c=1}",
-        "{b=2, a=2, c=1}",
-        "{a=1, b=1, c=1}",
-        "{c=1, b=2, a=2}"
-      ],
-      correctAnswer: "{a=2, b=2, c=1}",
-      explanation: "merge(k, 1, Integer::sum) initializes missing keys to 1 and sums existing counts. TreeMap sorts keys alphabetically: a, b, c."
-    },
-    {
-      id: 1015,
-      paperId: "collections-paper",
-      number: "Q15",
-      type: "mcq",
-      title: "Queue Safe vs Exception Methods",
-      category: "Queue & PriorityQueue",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "poll() vs remove() and peek() vs element() on empty Queue.",
-      concept: "Queue interface return-null vs throw-exception pairs",
-      statement: "On an empty Queue<Integer> q, what do q.poll() and q.remove() do respectively?",
-      options: [
-        "poll() returns null; remove() throws NoSuchElementException",
-        "Both return null",
-        "poll() throws NoSuchElementException; remove() returns null",
-        "Both throw NullPointerException"
-      ],
-      correctAnswer: "poll() returns null; remove() throws NoSuchElementException",
-      explanation: "In Queue, offer/poll/peek return special values (false/null) on failure, while add/remove/element throw exceptions."
-    },
-    {
-      id: 1016,
-      paperId: "collections-paper",
-      number: "Q16",
-      type: "mcq",
-      title: "PriorityQueue Heap Order",
-      category: "Queue & PriorityQueue",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Default PriorityQueue ordering in Java.",
-      concept: "Min-Heap behavior of PriorityQueue",
-      statement: "What is the output of the following code?",
-      codeSnippet: `PriorityQueue<Integer> pq = new PriorityQueue<>();
-pq.add(30); pq.add(10); pq.add(20); pq.add(5);
-while (!pq.isEmpty()) {
-    System.out.print(pq.poll() + " ");
-}`,
-      options: [
-        "5 10 20 30",
-        "30 20 10 5",
-        "30 10 20 5",
-        "5 20 10 30"
-      ],
-      correctAnswer: "5 10 20 30",
-      explanation: "Java's PriorityQueue is a Min-Heap by default, so poll() always removes and returns the smallest element first."
-    },
-    {
-      id: 1017,
-      paperId: "collections-paper",
-      number: "Q17",
-      type: "mcq",
-      title: "ArrayDeque Null & Stack Use",
-      category: "Queue & PriorityQueue",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Why ArrayDeque is preferred over java.util.Stack.",
-      concept: "ArrayDeque properties and null restriction",
-      statement: "Which statement about ArrayDeque is FALSE?",
-      options: [
-        "ArrayDeque allows null elements to be inserted",
-        "ArrayDeque is faster than Stack when used as a LIFO stack",
-        "ArrayDeque is faster than LinkedList when used as a FIFO queue",
-        "ArrayDeque can insert and remove from both ends in amortized O(1)"
-      ],
-      correctAnswer: "ArrayDeque allows null elements to be inserted",
-      explanation: "ArrayDeque strictly prohibits null elements (throws NullPointerException) because null is used as a sentinel return value by poll()/peek()."
-    },
-    {
-      id: 1018,
-      paperId: "collections-paper",
-      number: "Q18",
-      type: "mcq",
-      title: "Iterator vs ListIterator",
-      category: "Iterator & ListIterator",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Capabilities of ListIterator over Iterator.",
-      concept: "Bidirectional traversal and modification",
-      statement: "Which capability is available in ListIterator but NOT in Iterator?",
-      options: [
-        "Traversing backward (hasPrevious/previous) and modifying elements with set()/add()",
-        "Removing the current element during traversal with remove()",
-        "Checking if another element exists with hasNext()",
-        "Iterating over a HashSet"
-      ],
-      correctAnswer: "Traversing backward (hasPrevious/previous) and modifying elements with set()/add()",
-      explanation: "Iterator supports forward traversal + remove() across any Collection. ListIterator only works on Lists and adds backward traversal, indices, set(), and add()."
-    },
-    {
-      id: 1019,
-      paperId: "collections-paper",
-      number: "Q19",
-      type: "mcq",
-      title: "ConcurrentModificationException Trap",
-      category: "Iterator & ListIterator",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Modifying a collection inside a for-each loop.",
-      concept: "Fail-fast iterators vs Iterator.remove()",
-      statement: "What happens when this code runs?",
-      codeSnippet: `List<Integer> nums = new ArrayList<>(Arrays.asList(1, 2, 3, 4));
-for (Integer n : nums) {
-    if (n % 2 == 0) nums.remove(n);
-}`,
-      options: [
-        "Throws ConcurrentModificationException",
-        "Prints nothing and leaves [1, 3]",
-        "Leaves [1, 2, 3]",
-        "Compile-time error"
-      ],
-      correctAnswer: "Throws ConcurrentModificationException",
-      explanation: "Calling list.remove() directly inside an enhanced for-loop modifies modCount without updating the iterator's expectedModCount, triggering ConcurrentModificationException. Use Iterator.remove() or removeIf()."
-    },
-    {
-      id: 1020,
-      paperId: "collections-paper",
-      number: "Q20",
-      type: "mcq",
-      title: "Comparable vs Comparator",
-      category: "Comparable & Comparator",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Package, method name, and purpose difference.",
-      concept: "Natural ordering vs custom external ordering",
-      statement: "Which difference between Comparable and Comparator is CORRECT?",
-      options: [
-        "Comparable defines compareTo(T o) inside the class; Comparator defines compare(T a, T b) externally",
-        "Comparable is in java.util; Comparator is in java.lang",
-        "Comparable allows multiple sorting sequences; Comparator allows only one",
-        "Comparator modifies the original entity class source code"
-      ],
-      correctAnswer: "Comparable defines compareTo(T o) inside the class; Comparator defines compare(T a, T b) externally",
-      explanation: "Comparable (java.lang) provides single natural ordering via compareTo(T). Comparator (java.util) provides multiple external sort strategies via compare(T, T)."
-    },
-    {
-      id: 1021,
-      paperId: "collections-paper",
-      number: "Q21",
-      type: "mcq",
-      title: "Comparator Return Convention",
-      category: "Comparable & Comparator",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Sorting descending without overflow bugs.",
-      concept: "Comparator.compare(a, b) sign convention",
-      statement: "To sort a List<Student> in DESCENDING order of marks using Comparator, which expression is correct and safe?",
-      options: [
-        "(a, b) -> Integer.compare(b.marks, a.marks)",
-        "(a, b) -> Integer.compare(a.marks, b.marks)",
-        "(a, b) -> a.marks == b.marks",
-        "(a, b) -> a.marks > b.marks ? 1 : -1"
-      ],
-      correctAnswer: "(a, b) -> Integer.compare(b.marks, a.marks)",
-      explanation: "Returning negative when b < a (i.e. a > b) places larger marks first. Using Integer.compare(b.marks, a.marks) also avoids integer overflow."
-    },
-    {
-      id: 1022,
-      paperId: "collections-paper",
-      number: "Q22",
-      type: "mcq",
-      title: "Collections.binarySearch Prerequisite",
-      category: "Collections Utilities",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Critical precondition before calling binarySearch.",
-      concept: "Collections.binarySearch behavior and negative insertion point",
-      statement: "Given sorted list [10, 20, 30, 40], what does Collections.binarySearch(list, 25) return?",
-      options: [
-        "-3",
-        "-2",
-        "2",
-        "-1"
-      ],
-      correctAnswer: "-3",
-      explanation: "When not found, binarySearch returns (-(insertion point) - 1). 25 would be inserted at index 2, so it returns -(2) - 1 = -3."
-    },
-    {
-      id: 1023,
-      paperId: "collections-paper",
-      number: "Q23",
-      type: "mcq",
-      title: "Collections.frequency & disjoint",
-      category: "Collections Utilities",
-      difficulty: "Easy",
-      marks: 1,
-      tagline: "Built-in utility methods in java.util.Collections.",
-      concept: "Collections.disjoint() semantics",
-      statement: "What does Collections.disjoint(c1, c2) return?",
-      options: [
-        "true if c1 and c2 have NO elements in common",
-        "true if c1 and c2 have at least one element in common",
-        "A new List containing elements present in c1 but not c2",
-        "The number of distinct elements across c1 and c2"
-      ],
-      correctAnswer: "true if c1 and c2 have NO elements in common",
-      explanation: "Collections.disjoint(c1, c2) returns true if the two specified collections have no elements in common."
-    },
-    {
-      id: 1024,
-      paperId: "collections-paper",
-      number: "Q24",
-      type: "mcq",
-      title: "Collections.unmodifiableList Trap",
-      category: "Collections Utilities",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Read-only wrapper view vs copy behavior.",
-      concept: "UnsupportedOperationException & backing list reflection",
-      statement: "What happens when you run this code?",
-      codeSnippet: `List<String> base = new ArrayList<>(Arrays.asList("A", "B"));
-List<String> ro = Collections.unmodifiableList(base);
-base.add("C");
-System.out.println(ro.size());`,
-      options: [
-        "3 (changes to base reflect in the unmodifiable view)",
-        "2 (unmodifiableList creates an independent copy)",
-        "Throws UnsupportedOperationException on base.add(\"C\")",
-        "Throws ConcurrentModificationException on ro.size()"
-      ],
-      correctAnswer: "3 (changes to base reflect in the unmodifiable view)",
-      explanation: "Collections.unmodifiableList(base) returns a read-only wrapper view over base, not a copy. Mutating ro throws UnsupportedOperationException, but mutating base is visible through ro."
-    },
-    {
-      id: 1025,
-      paperId: "collections-paper",
-      number: "Q25",
-      type: "mcq",
-      title: "TreeSet Custom Object Sorting",
-      category: "Comparable & Comparator",
-      difficulty: "Medium",
-      marks: 1,
-      tagline: "Inserting a user-defined class into TreeSet without Comparable/Comparator.",
-      concept: "ClassCastException in TreeSet/TreeMap",
-      statement: "Suppose class Book { int id; } does NOT implement Comparable. What happens when you add two Book objects to new TreeSet<Book>() without passing a Comparator?",
-      options: [
-        "Throws ClassCastException at runtime",
-        "Sorts automatically by memory address",
-        "Maintains insertion order",
-        "Compile-time error on new TreeSet<Book>()"
-      ],
-      correctAnswer: "Throws ClassCastException at runtime",
-      explanation: "TreeSet attempts to cast keys to Comparable at runtime when no Comparator is provided, throwing ClassCastException."
-    },
-
-    // ==================== SECTION B: 15 CODING PROBLEMS ====================
-    {
-      id: 1026,
-      paperId: "collections-paper",
-      number: "Q26",
       type: "coding",
       title: "ArrayList Filter & Deduplicate",
       category: "ArrayList & LinkedList",
@@ -630,15 +64,114 @@ public class Main {
       ]
     },
     {
-      id: 1027,
+      id: 1002,
       paperId: "collections-paper",
-      number: "Q27",
+      number: "Q2",
+      type: "coding",
+      title: "ArrayList Merge & Remove Multiples",
+      category: "ArrayList & LinkedList",
+      difficulty: "Easy",
+      marks: 5,
+      tagline: "Tera kaam: Do ArrayLists ko merge karke K ke multiples remove karna aur sort karna.",
+      concept: "ArrayList.addAll(), removeIf(), Collections.sort()",
+      statement: "Given two `ArrayList<Integer>` objects `a` and `b`, and an integer `k`:\n1. Combine all elements of `a` and `b` into one `ArrayList<Integer>`.\n2. Remove every number divisible by `k` (`x % k == 0`).\n3. Sort the remaining elements in ascending order and return the list.",
+      sampleInput: "4\n3 6 5 10\n3\n9 2 15\n3",
+      sampleOutput: "[2, 5, 10]",
+      constraints: "1 <= N, M <= 10^4, k >= 1",
+      methodSignature: "static ArrayList<Integer> mergeAndClean(ArrayList<Integer> a, ArrayList<Integer> b, int k)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static ArrayList<Integer> mergeAndClean(ArrayList<Integer> a, ArrayList<Integer> b, int k) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        ArrayList<Integer> a = new ArrayList<>();
+        for (int i = 0; i < n; i++) a.add(sc.nextInt());
+        int m = sc.nextInt();
+        ArrayList<Integer> b = new ArrayList<>();
+        for (int i = 0; i < m; i++) b.add(sc.nextInt());
+        int k = sc.nextInt();
+        System.out.println(mergeAndClean(a, b, k));
+    }
+}`,
+      referenceSolution: `        ArrayList<Integer> res = new ArrayList<>(a);
+        res.addAll(b);
+        res.removeIf(x -> x % k == 0);
+        Collections.sort(res);
+        return res;`,
+      testcases: [
+        { id: 1, input: "4\n3 6 5 10\n3\n9 2 15\n3", expectedOutput: "[2, 5, 10]", isHidden: false, explanation: "Removes multiples of 3 and sorts" },
+        { id: 2, input: "2\n4 8\n2\n12 16\n4", expectedOutput: "[]", isHidden: false, explanation: "All elements removed" },
+        { id: 3, input: "3\n7 1 5\n2\n3 5\n2", expectedOutput: "[1, 3, 5, 5, 7]", isHidden: false, explanation: "Keeps duplicates of odd numbers" }
+      ]
+    },
+    {
+      id: 1003,
+      paperId: "collections-paper",
+      number: "Q3",
+      type: "coding",
+      title: "Second Distinct Largest in ArrayList",
+      category: "ArrayList & LinkedList",
+      difficulty: "Easy",
+      marks: 5,
+      tagline: "Tera kaam: ArrayList mein se second distinct largest element find karna (ya -1).",
+      concept: "Single-pass tracking or TreeSet on ArrayList with negatives",
+      statement: "Given an `ArrayList<Integer>`, find and return the **second distinct largest** value.\nIf fewer than 2 distinct values exist, return `-1`.",
+      sampleInput: "6\n10 50 50 20 35 15",
+      sampleOutput: "35",
+      constraints: "1 <= N <= 10^5",
+      methodSignature: "static int secondLargest(ArrayList<Integer> list)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static int secondLargest(ArrayList<Integer> list) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        return -1;`,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        ArrayList<Integer> list = new ArrayList<>();
+        for (int i = 0; i < n; i++) list.add(sc.nextInt());
+        System.out.println(secondLargest(list));
+    }
+}`,
+      referenceSolution: `        Integer first = null, second = null;
+        for (int x : list) {
+            if (first == null || x > first) {
+                if (first != null && x != first) second = first;
+                first = x;
+            } else if (x < first && (second == null || x > second)) {
+                second = x;
+            }
+        }
+        return second == null ? -1 : second;`,
+      testcases: [
+        { id: 1, input: "6\n10 50 50 20 35 15", expectedOutput: "35", isHidden: false, explanation: "Ignores duplicate 50" },
+        { id: 2, input: "4\n7 7 7 7", expectedOutput: "-1", isHidden: false, explanation: "Only 1 distinct value" },
+        { id: 3, input: "4\n-10 -2 -5 -2", expectedOutput: "-5", isHidden: false, explanation: "Works with negative integers" }
+      ]
+    },
+    {
+      id: 1004,
+      paperId: "collections-paper",
+      number: "Q4",
       type: "coding",
       title: "LinkedList Front-Back Ops",
       category: "ArrayList & LinkedList",
       difficulty: "Easy",
       marks: 5,
-      tagline: "Tera kaam: LinkedList mein ADD_FIRST, ADD_LAST, REM_FIRST, REM_LAST commands execute karna.",
+      tagline: "Tera kaam: LinkedList mein AF, AL, RF, RL commands execute karna.",
       concept: "LinkedList deque operations (addFirst, addLast, pollFirst, pollLast)",
       statement: "Simulate a task buffer using `LinkedList<String>` given `Q` operations:\n- `AF <item>` : add `<item>` to the front\n- `AL <item>` : add `<item>` to the end\n- `RF` : remove from the front (ignore if empty)\n- `RL` : remove from the end (ignore if empty)\n\nPrint the final `LinkedList` (using `System.out.println(list)`).",
       sampleInput: "6\nAL A\nAF B\nAL C\nAF D\nRF\nRL",
@@ -673,21 +206,82 @@ public class Main {
         System.out.println(list);`,
       testcases: [
         { id: 1, input: "6\nAL A\nAF B\nAL C\nAF D\nRF\nRL", expectedOutput: "[B, A]", isHidden: false, explanation: "Standard front/back sequence" },
-        { id: 2, input: "4\nRF\nRL\nAF X\nAL Y", expectedOutput: "[X, Y]", isHidden: false, explanation: "Removing from empty list is safely ignored" },
+        { id: 2, input: "4\nRF\nRL\nAF X\nAL Y", expectedOutput: "[X, Y]", isHidden: false, explanation: "Removing from empty list is ignored" },
         { id: 3, input: "3\nAL 1\nRF\nRL", expectedOutput: "[]", isHidden: false, explanation: "Ends empty" }
       ]
     },
     {
-      id: 1028,
+      id: 1005,
       paperId: "collections-paper",
-      number: "Q28",
+      number: "Q5",
+      type: "coding",
+      title: "LinkedList Browser History",
+      category: "ArrayList & LinkedList",
+      difficulty: "Medium",
+      marks: 5,
+      tagline: "Tera kaam: LinkedList / Deque se VISIT, BACK, FORWARD, aur CURRENT simulate karna.",
+      concept: "Dual LinkedList/Stack navigation state",
+      statement: "Simulate browser navigation starting on `home`:\n- `VISIT <url>` : move to `<url>`, clearing forward history\n- `BACK` : go back 1 page if possible\n- `FORWARD` : go forward 1 page if possible\n- `CURRENT` : print the current URL\n\nProcess `Q` commands and print output for every `CURRENT` command.",
+      sampleInput: "7\nVISIT google.com\nVISIT github.com\nBACK\nCURRENT\nFORWARD\nVISIT docs.dev\nCURRENT",
+      sampleOutput: "google.com\ndocs.dev",
+      constraints: "1 <= Q <= 10^4",
+      methodSignature: "static void simulateBrowser(Scanner sc, int q)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void simulateBrowser(Scanner sc, int q) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int q = sc.nextInt();
+        simulateBrowser(sc, q);
+    }
+}`,
+      referenceSolution: `        LinkedList<String> backStack = new LinkedList<>();
+        LinkedList<String> fwdStack = new LinkedList<>();
+        String current = "home";
+        for (int i = 0; i < q; i++) {
+            String cmd = sc.next();
+            if (cmd.equals("VISIT")) {
+                backStack.push(current);
+                current = sc.next();
+                fwdStack.clear();
+            } else if (cmd.equals("BACK")) {
+                if (!backStack.isEmpty()) {
+                    fwdStack.push(current);
+                    current = backStack.pop();
+                }
+            } else if (cmd.equals("FORWARD")) {
+                if (!fwdStack.isEmpty()) {
+                    backStack.push(current);
+                    current = fwdStack.pop();
+                }
+            } else if (cmd.equals("CURRENT")) {
+                System.out.println(current);
+            }
+        }`,
+      testcases: [
+        { id: 1, input: "7\nVISIT google.com\nVISIT github.com\nBACK\nCURRENT\nFORWARD\nVISIT docs.dev\nCURRENT", expectedOutput: "google.com\ndocs.dev", isHidden: false, explanation: "Standard browser back/forward/visit" },
+        { id: 2, input: "4\nBACK\nCURRENT\nFORWARD\nCURRENT", expectedOutput: "home\nhome", isHidden: false, explanation: "Back/Forward at boundaries stays at home" },
+        { id: 3, input: "6\nVISIT a.com\nVISIT b.com\nBACK\nVISIT c.com\nFORWARD\nCURRENT", expectedOutput: "c.com", isHidden: false, explanation: "VISIT clears forward stack" }
+      ]
+    },
+    {
+      id: 1006,
+      paperId: "collections-paper",
+      number: "Q6",
       type: "coding",
       title: "HashSet Common & Only-First",
       category: "HashSet & LinkedHashSet",
       difficulty: "Easy",
       marks: 5,
       tagline: "Tera kaam: Do arrays ka sorted intersection aur difference (A - B) print karna.",
-      concept: "HashSet intersection (retainAll) and difference (removeAll) + TreeSet sorting",
+      concept: "HashSet lookup + TreeSet sorted intersection & difference",
       statement: "Given two integer arrays `A` (size `n`) and `B` (size `m`), print two lines:\n1. `Common: ` followed by sorted unique elements present in both `A` and `B` (or `None` if empty).\n2. `OnlyA: ` followed by sorted unique elements present in `A` but NOT in `B` (or `None` if empty).",
       sampleInput: "5\n4 2 7 2 9\n4\n9 5 2 8",
       sampleOutput: "Common: 2 9\nOnlyA: 4 7",
@@ -737,13 +331,123 @@ public class Main {
       testcases: [
         { id: 1, input: "5\n4 2 7 2 9\n4\n9 5 2 8", expectedOutput: "Common: 2 9\nOnlyA: 4 7", isHidden: false, explanation: "Standard overlap" },
         { id: 2, input: "3\n1 2 3\n3\n4 5 6", expectedOutput: "Common: None\nOnlyA: 1 2 3", isHidden: false, explanation: "Disjoint sets" },
-        { id: 3, input: "3\n5 5 1\n2\n1 5", expectedOutput: "Common: 1 5\nOnlyA: None", isHidden: false, explanation: "All of A is inside B" }
+        { id: 3, input: "3\n5 5 1\n2\n1 5", expectedOutput: "Common: 1 5\nOnlyA: None", isHidden: false, explanation: "All of A inside B" }
       ]
     },
     {
-      id: 1029,
+      id: 1007,
       paperId: "collections-paper",
-      number: "Q29",
+      number: "Q7",
+      type: "coding",
+      title: "HashSet Symmetric Difference",
+      category: "HashSet & LinkedHashSet",
+      difficulty: "Easy",
+      marks: 5,
+      tagline: "Tera kaam: A aur B mein se sirf ek mein present elements ko sorted print karna.",
+      concept: "Set symmetric difference (A union B) - (A intersect B)",
+      statement: "Given two integer arrays `A` and `B`, print all unique elements that appear in **exactly one** of `A` or `B` (not both), sorted in ascending order.\nIf none exist, print `None`.",
+      sampleInput: "4\n1 2 3 4\n4\n3 4 5 6",
+      sampleOutput: "1 2 5 6",
+      constraints: "1 <= N, M <= 10^5",
+      methodSignature: "static void symmetricDiff(int[] a, int[] b)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void symmetricDiff(int[] a, int[] b) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = sc.nextInt();
+        int m = sc.nextInt();
+        int[] b = new int[m];
+        for (int i = 0; i < m; i++) b[i] = sc.nextInt();
+        symmetricDiff(a, b);
+    }
+}`,
+      referenceSolution: `        Set<Integer> sa = new HashSet<>();
+        Set<Integer> sb = new HashSet<>();
+        for (int x : a) sa.add(x);
+        for (int x : b) sb.add(x);
+        TreeSet<Integer> res = new TreeSet<>();
+        for (int x : sa) if (!sb.contains(x)) res.add(x);
+        for (int x : sb) if (!sa.contains(x)) res.add(x);
+        if (res.isEmpty()) System.out.println("None");
+        else {
+            StringBuilder out = new StringBuilder();
+            for (int x : res) {
+                if (out.length() > 0) out.append(" ");
+                out.append(x);
+            }
+            System.out.println(out.toString());
+        }`,
+      testcases: [
+        { id: 1, input: "4\n1 2 3 4\n4\n3 4 5 6", expectedOutput: "1 2 5 6", isHidden: false, explanation: "3 and 4 are in both, removed" },
+        { id: 2, input: "3\n1 2 2\n2\n2 1", expectedOutput: "None", isHidden: false, explanation: "Identical unique sets" },
+        { id: 3, input: "2\n10 20\n2\n5 15", expectedOutput: "5 10 15 20", isHidden: false, explanation: "Disjoint sets" }
+      ]
+    },
+    {
+      id: 1008,
+      paperId: "collections-paper",
+      number: "Q8",
+      type: "coding",
+      title: "HashSet Missing Roll Numbers",
+      category: "HashSet & LinkedHashSet",
+      difficulty: "Easy",
+      marks: 5,
+      tagline: "Tera kaam: 1 se N tak ke missing roll numbers HashSet use karke print karna.",
+      concept: "O(1) HashSet membership check across range [1..N]",
+      statement: "A class has roll numbers `1` through `N`. Given `M` present student roll numbers (possibly with duplicates), use a `HashSet<Integer>` to print all missing roll numbers in ascending order.\nIf everyone is present, print `All Present`.",
+      sampleInput: "6\n5\n4 2 6 2 1",
+      sampleOutput: "3 5",
+      constraints: "1 <= N <= 10^5",
+      methodSignature: "static void findMissing(int n, int[] present)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void findMissing(int n, int[] present) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+        int[] arr = new int[m];
+        for (int i = 0; i < m; i++) arr[i] = sc.nextInt();
+        findMissing(n, arr);
+    }
+}`,
+      referenceSolution: `        Set<Integer> seen = new HashSet<>();
+        for (int x : present) seen.add(x);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= n; i++) {
+            if (!seen.contains(i)) {
+                if (sb.length() > 0) sb.append(" ");
+                sb.append(i);
+            }
+        }
+        System.out.println(sb.length() == 0 ? "All Present" : sb.toString());`,
+      testcases: [
+        { id: 1, input: "6\n5\n4 2 6 2 1", expectedOutput: "3 5", isHidden: false, explanation: "Missing 3 and 5" },
+        { id: 2, input: "3\n4\n1 2 3 2", expectedOutput: "All Present", isHidden: false, explanation: "All 1..3 present" },
+        { id: 3, input: "4\n1\n4", expectedOutput: "1 2 3", isHidden: false, explanation: "First 3 missing" }
+      ]
+    },
+    {
+      id: 1009,
+      paperId: "collections-paper",
+      number: "Q9",
       type: "coding",
       title: "LinkedHashSet Unique Logs",
       category: "HashSet & LinkedHashSet",
@@ -780,13 +484,61 @@ public class Main {
       testcases: [
         { id: 1, input: "6\nU2 U1 U2 U3 U1 U4", expectedOutput: "4\nU2 U1 U3 U4", isHidden: false, explanation: "Preserves insertion order" },
         { id: 2, input: "4\nA A A A", expectedOutput: "1\nA", isHidden: false, explanation: "All identical" },
-        { id: 3, input: "3\nZ M A", expectedOutput: "3\nZ M A", isHidden: false, explanation: "Does NOT sort alphabetically" }
+        { id: 3, input: "3\nZ M A", expectedOutput: "3\nZ M A", isHidden: false, explanation: "Does not sort alphabetically" }
       ]
     },
     {
-      id: 1030,
+      id: 1010,
       paperId: "collections-paper",
-      number: "Q30",
+      number: "Q10",
+      type: "coding",
+      title: "LinkedHashSet Case-Insensitive Dedupe",
+      category: "HashSet & LinkedHashSet",
+      difficulty: "Medium",
+      marks: 5,
+      tagline: "Tera kaam: Words ko case-insensitive unique rakhna (first seen casing preserve karke).",
+      concept: "HashSet lowercase check + LinkedHashSet original-case retention",
+      statement: "Given `N` words, remove duplicate words treating uppercase/lowercase as the same word (e.g., `Java` and `java` are duplicates). Keep the **first occurrence's exact casing** and order.\nPrint the resulting words space-separated.",
+      sampleInput: "6\nJava python JAVA Go Python go",
+      sampleOutput: "Java python Go",
+      constraints: "1 <= N <= 10^4",
+      methodSignature: "static void dedupeIgnoreCase(String[] words)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void dedupeIgnoreCase(String[] words) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        String[] words = new String[n];
+        for (int i = 0; i < n; i++) words[i] = sc.next();
+        dedupeIgnoreCase(words);
+    }
+}`,
+      referenceSolution: `        Set<String> seenLower = new HashSet<>();
+        LinkedHashSet<String> result = new LinkedHashSet<>();
+        for (String w : words) {
+            if (seenLower.add(w.toLowerCase())) {
+                result.add(w);
+            }
+        }
+        System.out.println(String.join(" ", result));`,
+      testcases: [
+        { id: 1, input: "6\nJava python JAVA Go Python go", expectedOutput: "Java python Go", isHidden: false, explanation: "First casing preserved" },
+        { id: 2, input: "3\nABC abc AbC", expectedOutput: "ABC", isHidden: false, explanation: "All same ignoring case" },
+        { id: 3, input: "3\nOne Two Three", expectedOutput: "One Two Three", isHidden: false, explanation: "All distinct" }
+      ]
+    },
+    {
+      id: 1011,
+      paperId: "collections-paper",
+      number: "Q11",
       type: "coding",
       title: "TreeSet Score Bounds & Range",
       category: "TreeSet",
@@ -836,13 +588,63 @@ public class Main {
       testcases: [
         { id: 1, input: "6\n45 10 85 30 85 60\n50\n25 70", expectedOutput: "Floor: 45\nCeiling: 60\nRange: 30 45 60", isHidden: false, explanation: "Standard floor, ceiling, and inclusive subSet" },
         { id: 2, input: "3\n20 40 60\n10\n70 90", expectedOutput: "Floor: None\nCeiling: 20\nRange: None", isHidden: false, explanation: "Null floor and empty range" },
-        { id: 3, input: "4\n10 20 30 40\n30\n10 40", expectedOutput: "Floor: 30\nCeiling: 30\nRange: 10 20 30 40", isHidden: false, explanation: "Exact match for floor and ceiling" }
+        { id: 3, input: "4\n10 20 30 40\n30\n10 40", expectedOutput: "Floor: 30\nCeiling: 30\nRange: 10 20 30 40", isHidden: false, explanation: "Exact match" }
       ]
     },
     {
-      id: 1031,
+      id: 1012,
       paperId: "collections-paper",
-      number: "Q31",
+      number: "Q12",
+      type: "coding",
+      title: "TreeSet Strictly Lower & Higher",
+      category: "TreeSet",
+      difficulty: "Easy",
+      marks: 5,
+      tagline: "Tera kaam: TreeSet mein lower(X), higher(X), aur descendingSet() print karna.",
+      concept: "TreeSet lower(), higher(), descendingSet()",
+      statement: "Given `N` integers and target `X`, insert them into a `TreeSet<Integer>` and print:\n- `Lower: <ts.lower(X)>` (or `None`)\n- `Higher: <ts.higher(X)>` (or `None`)\n- `Desc: <all unique elements in descending order>`",
+      sampleInput: "5\n15 5 25 15 10\n15",
+      sampleOutput: "Lower: 10\nHigher: 25\nDesc: 25 15 10 5",
+      constraints: "1 <= N <= 10^4",
+      methodSignature: "static void inspectTreeSet(int[] arr, int x)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void inspectTreeSet(int[] arr, int x) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+        for (int i = 0; i < n; i++) arr[i] = sc.nextInt();
+        int x = sc.nextInt();
+        inspectTreeSet(arr, x);
+    }
+}`,
+      referenceSolution: `        TreeSet<Integer> ts = new TreeSet<>();
+        for (int v : arr) ts.add(v);
+        Integer lo = ts.lower(x);
+        Integer hi = ts.higher(x);
+        System.out.println("Lower: " + (lo == null ? "None" : lo));
+        System.out.println("Higher: " + (hi == null ? "None" : hi));
+        System.out.print("Desc:");
+        for (int v : ts.descendingSet()) System.out.print(" " + v);
+        System.out.println();`,
+      testcases: [
+        { id: 1, input: "5\n15 5 25 15 10\n15", expectedOutput: "Lower: 10\nHigher: 25\nDesc: 25 15 10 5", isHidden: false, explanation: "Strictly < 15 is 10, strictly > 15 is 25" },
+        { id: 2, input: "3\n10 20 30\n30", expectedOutput: "Lower: 20\nHigher: None\nDesc: 30 20 10", isHidden: false, explanation: "No higher than max" },
+        { id: 3, input: "2\n5 5\n5", expectedOutput: "Lower: None\nHigher: None\nDesc: 5", isHidden: false, explanation: "Single unique value" }
+      ]
+    },
+    {
+      id: 1013,
+      paperId: "collections-paper",
+      number: "Q13",
       type: "coding",
       title: "HashMap Top Word Frequency",
       category: "HashMap & LinkedHashMap",
@@ -890,15 +692,171 @@ public class Main {
         System.out.println("Unique: " + map.size());
         System.out.println("Top: " + bestWord + " " + bestFreq);`,
       testcases: [
-        { id: 1, input: "6\napple banana apple orange banana mango", expectedOutput: "Unique: 4\nTop: apple 2", isHidden: false, explanation: "Tie between apple and banana -> apple wins alphabetically" },
+        { id: 1, input: "6\napple banana apple orange banana mango", expectedOutput: "Unique: 4\nTop: apple 2", isHidden: false, explanation: "Tie resolved alphabetically" },
         { id: 2, input: "5\ncat dog cat cat dog", expectedOutput: "Unique: 2\nTop: cat 3", isHidden: false, explanation: "Clear majority" },
         { id: 3, input: "3\nzebra alpha beta", expectedOutput: "Unique: 3\nTop: alpha 1", isHidden: false, explanation: "All freq 1 -> alpha wins" }
       ]
     },
     {
-      id: 1032,
+      id: 1014,
       paperId: "collections-paper",
-      number: "Q32",
+      number: "Q14",
+      type: "coding",
+      title: "HashMap Two-Sum Pair Indices",
+      category: "HashMap & LinkedHashMap",
+      difficulty: "Medium",
+      marks: 5,
+      tagline: "Tera kaam: HashMap use karke O(n) mein target sum ke 2 indices find karna.",
+      concept: "HashMap complement lookup in O(n)",
+      statement: "Given an integer array of size `N` and a `target`, use a `HashMap<Integer, Integer>` to find the **first** pair of indices `(i, j)` with `i < j` such that `arr[i] + arr[j] == target` (minimizing `j`, then `i`).\nPrint `i j` if found, otherwise print `-1`.",
+      sampleInput: "5\n2 11 7 15 3\n9",
+      sampleOutput: "0 2",
+      constraints: "2 <= N <= 10^5",
+      methodSignature: "static void twoSum(int[] arr, int target)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void twoSum(int[] arr, int target) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+        for (int i = 0; i < n; i++) arr[i] = sc.nextInt();
+        int target = sc.nextInt();
+        twoSum(arr, target);
+    }
+}`,
+      referenceSolution: `        HashMap<Integer, Integer> map = new HashMap<>();
+        for (int j = 0; j < arr.length; j++) {
+            int need = target - arr[j];
+            if (map.containsKey(need)) {
+                System.out.println(map.get(need) + " " + j);
+                return;
+            }
+            map.putIfAbsent(arr[j], j);
+        }
+        System.out.println("-1");`,
+      testcases: [
+        { id: 1, input: "5\n2 11 7 15 3\n9", expectedOutput: "0 2", isHidden: false, explanation: "arr[0] + arr[2] = 2 + 7 = 9" },
+        { id: 2, input: "4\n3 3 4 5\n6", expectedOutput: "0 1", isHidden: false, explanation: "Same value at different indices" },
+        { id: 3, input: "3\n1 2 3\n10", expectedOutput: "-1", isHidden: false, explanation: "No pair exists" }
+      ]
+    },
+    {
+      id: 1015,
+      paperId: "collections-paper",
+      number: "Q15",
+      type: "coding",
+      title: "HashMap Group Anagrams Sorted",
+      category: "HashMap & LinkedHashMap",
+      difficulty: "Medium",
+      marks: 5,
+      tagline: "Tera kaam: HashMap<String, List<String>> se anagram groups banana.",
+      concept: "Canonical sorted key grouping in HashMap",
+      statement: "Given `N` lowercase words, group anagrams together using a `HashMap<String, TreeSet<String>>` (or sorted list).\nSort each group alphabetically, and print all groups sorted by their first word (`[w1, w2]` format, one group per line).",
+      sampleInput: "6\neat tea tan ate nat bat",
+      sampleOutput: "[ate, eat, tea]\n[bat]\n[nat, tan]",
+      constraints: "1 <= N <= 10^4",
+      methodSignature: "static void groupAnagrams(String[] words)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void groupAnagrams(String[] words) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        String[] words = new String[n];
+        for (int i = 0; i < n; i++) words[i] = sc.next();
+        groupAnagrams(words);
+    }
+}`,
+      referenceSolution: `        Map<String, List<String>> map = new HashMap<>();
+        for (String w : words) {
+            char[] ch = w.toCharArray();
+            Arrays.sort(ch);
+            String key = new String(ch);
+            map.computeIfAbsent(key, k -> new ArrayList<>()).add(w);
+        }
+        List<List<String>> groups = new ArrayList<>();
+        for (List<String> g : map.values()) {
+            Collections.sort(g);
+            groups.add(g);
+        }
+        groups.sort((a, b) -> a.get(0).compareTo(b.get(0)));
+        for (List<String> g : groups) {
+            System.out.println(g);
+        }`,
+      testcases: [
+        { id: 1, input: "6\neat tea tan ate nat bat", expectedOutput: "[ate, eat, tea]\n[bat]\n[nat, tan]", isHidden: false, explanation: "Standard anagram groups" },
+        { id: 2, input: "3\nabc bca cab", expectedOutput: "[abc, bca, cab]", isHidden: false, explanation: "All anagrams" },
+        { id: 3, input: "3\ndog cat bird", expectedOutput: "[bird]\n[cat]\n[dog]", isHidden: false, explanation: "No anagrams" }
+      ]
+    },
+    {
+      id: 1016,
+      paperId: "collections-paper",
+      number: "Q16",
+      type: "coding",
+      title: "Merge Two Warehouse Stock Maps",
+      category: "HashMap & LinkedHashMap",
+      difficulty: "Easy",
+      marks: 5,
+      tagline: "Tera kaam: Do Maps ko merge() use karke combine aur sorted print karna.",
+      concept: "Map.merge(k, v, Integer::sum) + TreeMap sorted display",
+      statement: "Two warehouses store item quantities (`item qty`).\nGiven `N` entries for Warehouse 1 and `M` entries for Warehouse 2, merge both into a combined inventory summing quantities for shared items.\nPrint each item in alphabetical order as `item=totalQty`.",
+      sampleInput: "3\nApple 10\nBanana 5\nMilk 8\n3\nBanana 7\nBread 4\nApple 2",
+      sampleOutput: "Apple=12\nBanana=12\nBread=4\nMilk=8",
+      constraints: "1 <= N, M <= 10^4",
+      methodSignature: "static void mergeInventory(Map<String, Integer> w1, Map<String, Integer> w2)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void mergeInventory(Map<String, Integer> w1, Map<String, Integer> w2) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        Map<String, Integer> w1 = new HashMap<>();
+        for (int i = 0; i < n; i++) w1.merge(sc.next(), sc.nextInt(), Integer::sum);
+        int m = sc.nextInt();
+        Map<String, Integer> w2 = new HashMap<>();
+        for (int i = 0; i < m; i++) w2.merge(sc.next(), sc.nextInt(), Integer::sum);
+        mergeInventory(w1, w2);
+    }
+}`,
+      referenceSolution: `        TreeMap<String, Integer> merged = new TreeMap<>(w1);
+        for (Map.Entry<String, Integer> e : w2.entrySet()) {
+            merged.merge(e.getKey(), e.getValue(), Integer::sum);
+        }
+        for (Map.Entry<String, Integer> e : merged.entrySet()) {
+            System.out.println(e.getKey() + "=" + e.getValue());
+        }`,
+      testcases: [
+        { id: 1, input: "3\nApple 10\nBanana 5\nMilk 8\n3\nBanana 7\nBread 4\nApple 2", expectedOutput: "Apple=12\nBanana=12\nBread=4\nMilk=8", isHidden: false, explanation: "Sums shared items and sorts keys" },
+        { id: 2, input: "1\nPen 5\n1\nBook 3", expectedOutput: "Book=3\nPen=5", isHidden: false, explanation: "Disjoint maps" }
+      ]
+    },
+    {
+      id: 1017,
+      paperId: "collections-paper",
+      number: "Q17",
       type: "coding",
       title: "First Non-Repeating via LinkedHashMap",
       category: "HashMap & LinkedHashMap",
@@ -940,13 +898,69 @@ public class Main {
       testcases: [
         { id: 1, input: "swiss", expectedOutput: "w", isHidden: false, explanation: "s repeats, w is first unique" },
         { id: 2, input: "aabbcc", expectedOutput: "-1", isHidden: false, explanation: "No unique character" },
-        { id: 3, input: "programming", expectedOutput: "p", isHidden: false, explanation: "First char is unique" }
+        { id: 3, input: "programming", expectedOutput: "p", isHidden: false, explanation: "First char unique" }
       ]
     },
     {
-      id: 1033,
+      id: 1018,
       paperId: "collections-paper",
-      number: "Q33",
+      number: "Q18",
+      type: "coding",
+      title: "LinkedHashMap LRU Cache",
+      category: "HashMap & LinkedHashMap",
+      difficulty: "Medium",
+      marks: 5,
+      tagline: "Tera kaam: LinkedHashMap(cap, 0.75f, true) se LRU Cache PUT/GET implement karna.",
+      concept: "LinkedHashMap accessOrder + removeEldestEntry",
+      statement: "Implement an LRU Cache of capacity `C` using `LinkedHashMap` (`accessOrder = true`) and process `Q` operations:\n- `PUT k v` : insert/update key `k` with value `v` (evict least-recently-used key if size exceeds `C`)\n- `GET k` : print value of `k` if present (and mark it recently used), else print `-1`\n\nAt the end, print `Keys: <space-separated keys from least to most recently used>`.",
+      sampleInput: "2 6\nPUT 1 10\nPUT 2 20\nGET 1\nPUT 3 30\nGET 2\nGET 3",
+      sampleOutput: "10\n-1\n30\nKeys: 1 3",
+      constraints: "1 <= C <= 1000, 1 <= Q <= 10^4",
+      methodSignature: "static void runLru(int cap, Scanner sc, int q)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void runLru(int cap, Scanner sc, int q) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int cap = sc.nextInt();
+        int q = sc.nextInt();
+        runLru(cap, sc, q);
+    }
+}`,
+      referenceSolution: `        LinkedHashMap<Integer, Integer> cache = new LinkedHashMap<>(cap, 0.75f, true) {
+            protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {
+                return size() > cap;
+            }
+        };
+        for (int i = 0; i < q; i++) {
+            String op = sc.next();
+            if (op.equals("PUT")) {
+                cache.put(sc.nextInt(), sc.nextInt());
+            } else if (op.equals("GET")) {
+                int k = sc.nextInt();
+                Integer val = cache.get(k);
+                System.out.println(val == null ? -1 : val);
+            }
+        }
+        System.out.print("Keys:");
+        for (int k : cache.keySet()) System.out.print(" " + k);
+        System.out.println();`,
+      testcases: [
+        { id: 1, input: "2 6\nPUT 1 10\nPUT 2 20\nGET 1\nPUT 3 30\nGET 2\nGET 3", expectedOutput: "10\n-1\n30\nKeys: 1 3", isHidden: false, explanation: "GET 1 promotes 1; PUT 3 evicts 2" },
+        { id: 2, input: "2 4\nPUT 1 5\nPUT 1 9\nGET 1\nPUT 2 8", expectedOutput: "9\nKeys: 1 2", isHidden: false, explanation: "Updating existing key doesn't evict" }
+      ]
+    },
+    {
+      id: 1019,
+      paperId: "collections-paper",
+      number: "Q19",
       type: "coding",
       title: "TreeMap Sorted Price Directory",
       category: "TreeMap",
@@ -987,14 +1001,57 @@ public class Main {
         System.out.println("First: " + map.firstKey() + ", Last: " + map.lastKey());`,
       testcases: [
         { id: 1, input: "4\nMouse 500\nLaptop 45000\nKeyboard 1200\nMouse 650", expectedOutput: "Keyboard:1200\nLaptop:45000\nMouse:650\nFirst: Keyboard, Last: Mouse", isHidden: false, explanation: "Sorted keys with Mouse overwritten" },
-        { id: 2, input: "2\nPen 20\nBook 150", expectedOutput: "Book:150\nPen:20\nFirst: Book, Last: Pen", isHidden: false, explanation: "Two distinct entries" },
-        { id: 3, input: "2\nWatch 1000\nWatch 1500", expectedOutput: "Watch:1500\nFirst: Watch, Last: Watch", isHidden: false, explanation: "Single unique key" }
+        { id: 2, input: "2\nPen 20\nBook 150", expectedOutput: "Book:150\nPen:20\nFirst: Book, Last: Pen", isHidden: false, explanation: "Two distinct entries" }
       ]
     },
     {
-      id: 1034,
+      id: 1020,
       paperId: "collections-paper",
-      number: "Q34",
+      number: "Q20",
+      type: "coding",
+      title: "TreeMap Floor & Ceiling Slab Lookup",
+      category: "TreeMap",
+      difficulty: "Medium",
+      marks: 5,
+      tagline: "Tera kaam: TreeMap floorEntry aur ceilingEntry se slab discount rate find karna.",
+      concept: "TreeMap.floorEntry() & TreeMap.ceilingEntry()",
+      statement: "Given `N` `(minSpend discountPercent)` pairs stored in a `TreeMap<Integer, Integer>`, and a customer's `spend` amount:\n- Print `Floor: <key>-><val>` for `floorEntry(spend)` (or `Floor: None`)\n- Print `Ceiling: <key>-><val>` for `ceilingEntry(spend)` (or `Ceiling: None`)",
+      sampleInput: "3\n500 5\n1000 10\n2500 20\n1200",
+      sampleOutput: "Floor: 1000->10\nCeiling: 2500->20",
+      constraints: "1 <= N <= 10^4",
+      methodSignature: "static void findSlabs(TreeMap<Integer, Integer> map, int spend)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void findSlabs(TreeMap<Integer, Integer> map, int spend) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        TreeMap<Integer, Integer> map = new TreeMap<>();
+        for (int i = 0; i < n; i++) map.put(sc.nextInt(), sc.nextInt());
+        int spend = sc.nextInt();
+        findSlabs(map, spend);
+    }
+}`,
+      referenceSolution: `        Map.Entry<Integer, Integer> fl = map.floorEntry(spend);
+        Map.Entry<Integer, Integer> cl = map.ceilingEntry(spend);
+        System.out.println("Floor: " + (fl == null ? "None" : fl.getKey() + "->" + fl.getValue()));
+        System.out.println("Ceiling: " + (cl == null ? "None" : cl.getKey() + "->" + cl.getValue()));`,
+      testcases: [
+        { id: 1, input: "3\n500 5\n1000 10\n2500 20\n1200", expectedOutput: "Floor: 1000->10\nCeiling: 2500->20", isHidden: false, explanation: "Between 1000 and 2500" },
+        { id: 2, input: "2\n500 5\n1000 10\n200", expectedOutput: "Floor: None\nCeiling: 500->5", isHidden: false, explanation: "Below lowest key" }
+      ]
+    },
+    {
+      id: 1021,
+      paperId: "collections-paper",
+      number: "Q21",
       type: "coding",
       title: "Valid Brackets with ArrayDeque",
       category: "Queue & PriorityQueue",
@@ -1042,20 +1099,66 @@ public class Main {
       testcases: [
         { id: 1, input: "{[()]}", expectedOutput: "Balanced", isHidden: false, explanation: "Properly nested brackets" },
         { id: 2, input: "([)]", expectedOutput: "Not Balanced", isHidden: false, explanation: "Mismatched nesting" },
-        { id: 3, input: "(((", expectedOutput: "Not Balanced", isHidden: false, explanation: "Unclosed brackets left on stack" }
+        { id: 3, input: "(((", expectedOutput: "Not Balanced", isHidden: false, explanation: "Unclosed brackets" }
       ]
     },
     {
-      id: 1035,
+      id: 1022,
       paperId: "collections-paper",
-      number: "Q35",
+      number: "Q22",
+      type: "coding",
+      title: "Palindrome Check via Deque",
+      category: "Queue & PriorityQueue",
+      difficulty: "Easy",
+      marks: 5,
+      tagline: "Tera kaam: ArrayDeque ke pollFirst() aur pollLast() se palindrome check karna.",
+      concept: "Double-ended Queue character comparison",
+      statement: "Given a string `s` (alphanumeric, ignore case), load its lowercase characters into an `ArrayDeque<Character>` and compare ends using `pollFirst()` and `pollLast()`.\nPrint `Palindrome` if it reads the same forward and backward, else `Not Palindrome`.",
+      sampleInput: "RaceCar",
+      sampleOutput: "Palindrome",
+      constraints: "1 <= s.length() <= 10^5",
+      methodSignature: "static void isPalindromeDeque(String s)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void isPalindromeDeque(String s) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNext()) return;
+        isPalindromeDeque(sc.next());
+    }
+}`,
+      referenceSolution: `        Deque<Character> dq = new ArrayDeque<>();
+        for (char c : s.toLowerCase().toCharArray()) dq.offerLast(c);
+        while (dq.size() > 1) {
+            if (!dq.pollFirst().equals(dq.pollLast())) {
+                System.out.println("Not Palindrome");
+                return;
+            }
+        }
+        System.out.println("Palindrome");`,
+      testcases: [
+        { id: 1, input: "RaceCar", expectedOutput: "Palindrome", isHidden: false, explanation: "Case-insensitive palindrome" },
+        { id: 2, input: "hello", expectedOutput: "Not Palindrome", isHidden: false, explanation: "Not palindrome" },
+        { id: 3, input: "a", expectedOutput: "Palindrome", isHidden: false, explanation: "Single char" }
+      ]
+    },
+    {
+      id: 1023,
+      paperId: "collections-paper",
+      number: "Q23",
       type: "coding",
       title: "PriorityQueue K Largest Elements",
       category: "Queue & PriorityQueue",
       difficulty: "Medium",
       marks: 5,
       tagline: "Tera kaam: PriorityQueue se top K largest elements descending order mein print karna.",
-      concept: "PriorityQueue with Collections.reverseOrder() / Min-Heap",
+      concept: "PriorityQueue with Collections.reverseOrder()",
       statement: "Given `N` integers and an integer `K` (`1 <= K <= N`), use a `PriorityQueue<Integer>` to print the **K largest elements** in descending order, separated by spaces.",
       sampleInput: "6\n12 5 787 1 23 99\n3",
       sampleOutput: "787 99 23",
@@ -1095,9 +1198,69 @@ public class Main {
       ]
     },
     {
-      id: 1036,
+      id: 1024,
       paperId: "collections-paper",
-      number: "Q36",
+      number: "Q24",
+      type: "coding",
+      title: "PriorityQueue Custom Task Queue",
+      category: "Queue & PriorityQueue",
+      difficulty: "Medium",
+      marks: 5,
+      tagline: "Tera kaam: PriorityQueue<Task> banana jisme higher priority pehle aur tie pe name ascending ho.",
+      concept: "PriorityQueue with custom Comparator on Task objects",
+      statement: "Given `N` tasks (`taskName priority`), insert them into a `PriorityQueue<Task>` ordered by:\n1. Higher `priority` first.\n2. If `priority` is equal, alphabetical `taskName` first.\n\nPoll and print each task as `taskName(priority)` space-separated.",
+      sampleInput: "4\nEmail 2\nCrashFix 5\nDeploy 5\nLog 1",
+      sampleOutput: "CrashFix(5) Deploy(5) Email(2) Log(1)",
+      constraints: "1 <= N <= 10^4",
+      methodSignature: "static void scheduleTasks(Scanner sc, int n)",
+      prefixCode: `import java.util.*;
+
+class Task {
+    String name;
+    int priority;
+    Task(String name, int priority) {
+        this.name = name;
+        this.priority = priority;
+    }
+}
+
+public class Main {
+    static void scheduleTasks(Scanner sc, int n) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        scheduleTasks(sc, n);
+    }
+}`,
+      referenceSolution: `        PriorityQueue<Task> pq = new PriorityQueue<>((a, b) -> {
+            if (b.priority != a.priority) return Integer.compare(b.priority, a.priority);
+            return a.name.compareTo(b.name);
+        });
+        for (int i = 0; i < n; i++) {
+            pq.offer(new Task(sc.next(), sc.nextInt()));
+        }
+        StringBuilder sb = new StringBuilder();
+        while (!pq.isEmpty()) {
+            if (sb.length() > 0) sb.append(" ");
+            Task t = pq.poll();
+            sb.append(t.name).append("(").append(t.priority).append(")");
+        }
+        System.out.println(sb.toString());`,
+      testcases: [
+        { id: 1, input: "4\nEmail 2\nCrashFix 5\nDeploy 5\nLog 1", expectedOutput: "CrashFix(5) Deploy(5) Email(2) Log(1)", isHidden: false, explanation: "Priority 5 tie broken alphabetically" },
+        { id: 2, input: "2\nA 1\nB 10", expectedOutput: "B(10) A(1)", isHidden: false, explanation: "Highest priority first" }
+      ]
+    },
+    {
+      id: 1025,
+      paperId: "collections-paper",
+      number: "Q25",
       type: "coding",
       title: "Iterator Remove & ListIterator Reverse",
       category: "Iterator & ListIterator",
@@ -1148,14 +1311,13 @@ public class Main {
         System.out.println(sb.toString());`,
       testcases: [
         { id: 1, input: "6\n10 -3 25 -8 40 5", expectedOutput: "[10, 25, 40, 5]\n5 40 25 10", isHidden: false, explanation: "Removes negatives safely and traverses backward" },
-        { id: 2, input: "3\n-1 -2 -3", expectedOutput: "[]\nEmpty", isHidden: false, explanation: "All elements removed" },
-        { id: 3, input: "3\n0 7 2", expectedOutput: "[0, 7, 2]\n2 7 0", isHidden: false, explanation: "0 is non-negative so kept" }
+        { id: 2, input: "3\n-1 -2 -3", expectedOutput: "[]\nEmpty", isHidden: false, explanation: "All elements removed" }
       ]
     },
     {
-      id: 1037,
+      id: 1026,
       paperId: "collections-paper",
-      number: "Q37",
+      number: "Q26",
       type: "coding",
       title: "Collections Utility Toolkit",
       category: "Collections Utilities",
@@ -1198,14 +1360,115 @@ public class Main {
         System.out.println("Sorted: " + list);`,
       testcases: [
         { id: 1, input: "5\n4 2 4 1 3\n4 2", expectedOutput: "Min: 1, Max: 4, Freq: 2\nRotated: [1, 3, 4, 2, 4]\nSorted: [1, 2, 3, 4, 4]", isHidden: false, explanation: "Standard Collections utility sequence" },
-        { id: 2, input: "3\n10 20 30\n99 1", expectedOutput: "Min: 10, Max: 30, Freq: 0\nRotated: [30, 10, 20]\nSorted: [10, 20, 30]", isHidden: false, explanation: "Target not present (freq 0)" },
-        { id: 3, input: "4\n7 7 7 7\n7 3", expectedOutput: "Min: 7, Max: 7, Freq: 4\nRotated: [7, 7, 7, 7]\nSorted: [7, 7, 7, 7]", isHidden: false, explanation: "All identical elements" }
+        { id: 2, input: "3\n10 20 30\n99 1", expectedOutput: "Min: 10, Max: 30, Freq: 0\nRotated: [30, 10, 20]\nSorted: [10, 20, 30]", isHidden: false, explanation: "Target absent (freq 0)" }
       ]
     },
     {
-      id: 1038,
+      id: 1027,
       paperId: "collections-paper",
-      number: "Q38",
+      number: "Q27",
+      type: "coding",
+      title: "ListIterator In-Place Transform",
+      category: "Iterator & ListIterator",
+      difficulty: "Medium",
+      marks: 10,
+      tagline: "Tera kaam: ListIterator se even ko double, odd ke baad 0 add(), aur <10 ko remove() karna.",
+      concept: "ListIterator set(), add(), and remove() in one pass",
+      statement: "Given an `ArrayList<Integer>`, traverse it once using a `ListIterator<Integer>`:\n- If element `< 0`: `remove()` it.\n- Else if element is even (`val % 2 == 0`): replace it with `val / 2` using `set()`.\n- Else (positive odd): leave it unchanged and `add(0)` immediately after it.\n\nPrint the final modified list.",
+      sampleInput: "5\n4 -2 3 8 5",
+      sampleOutput: "[2, 3, 0, 4, 5, 0]",
+      constraints: "1 <= N <= 10^4",
+      methodSignature: "static void transformList(ArrayList<Integer> list)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void transformList(ArrayList<Integer> list) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        ArrayList<Integer> list = new ArrayList<>();
+        for (int i = 0; i < n; i++) list.add(sc.nextInt());
+        transformList(list);
+    }
+}`,
+      referenceSolution: `        ListIterator<Integer> lit = list.listIterator();
+        while (lit.hasNext()) {
+            int val = lit.next();
+            if (val < 0) {
+                lit.remove();
+            } else if (val % 2 == 0) {
+                lit.set(val / 2);
+            } else {
+                lit.add(0);
+            }
+        }
+        System.out.println(list);`,
+      testcases: [
+        { id: 1, input: "5\n4 -2 3 8 5", expectedOutput: "[2, 3, 0, 4, 5, 0]", isHidden: false, explanation: "Removes -2, halves 4 and 8, inserts 0 after 3 and 5" },
+        { id: 2, input: "3\n-1 -5 6", expectedOutput: "[3]", isHidden: false, explanation: "Only 6 survives and becomes 3" }
+      ]
+    },
+    {
+      id: 1028,
+      paperId: "collections-paper",
+      number: "Q28",
+      type: "coding",
+      title: "Collections.binarySearch & Disjoint Check",
+      category: "Collections Utilities",
+      difficulty: "Medium",
+      marks: 10,
+      tagline: "Tera kaam: Collections.binarySearch aur Collections.disjoint use karke search + overlap report karna.",
+      concept: "Collections.sort, Collections.binarySearch insertion point, Collections.disjoint",
+      statement: "Given two integer lists `A` and `B` and a search target `T`:\n1. Sort `A` using `Collections.sort(A)`.\n2. Run `int idx = Collections.binarySearch(A, T)`.\n   - If `idx >= 0`, print `Found at index <idx>`\n   - Else print `Not Found, insert at <-(idx) - 1>`\n3. Print `Disjoint: <Collections.disjoint(A, B)>`",
+      sampleInput: "4\n30 10 40 20\n3\n50 60 70\n25",
+      sampleOutput: "Not Found, insert at 2\nDisjoint: true",
+      constraints: "1 <= N, M <= 10^4",
+      methodSignature: "static void checkCollections(List<Integer> a, List<Integer> b, int t)",
+      prefixCode: `import java.util.*;
+
+public class Main {
+    static void checkCollections(List<Integer> a, List<Integer> b, int t) {
+        // 👇 YOUR CODE STARTS HERE`,
+      starterUserCode: `        `,
+      suffixCode: `        // 👆 YOUR CODE ENDS HERE
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        List<Integer> a = new ArrayList<>();
+        for (int i = 0; i < n; i++) a.add(sc.nextInt());
+        int m = sc.nextInt();
+        List<Integer> b = new ArrayList<>();
+        for (int i = 0; i < m; i++) b.add(sc.nextInt());
+        int t = sc.nextInt();
+        checkCollections(a, b, t);
+    }
+}`,
+      referenceSolution: `        Collections.sort(a);
+        int idx = Collections.binarySearch(a, t);
+        if (idx >= 0) {
+            System.out.println("Found at index " + idx);
+        } else {
+            System.out.println("Not Found, insert at " + (-(idx) - 1));
+        }
+        System.out.println("Disjoint: " + Collections.disjoint(a, b));`,
+      testcases: [
+        { id: 1, input: "4\n30 10 40 20\n3\n50 60 70\n25", expectedOutput: "Not Found, insert at 2\nDisjoint: true", isHidden: false, explanation: "Sorted [10,20,30,40]; 25 inserts at index 2" },
+        { id: 2, input: "4\n30 10 40 20\n2\n20 99\n30", expectedOutput: "Found at index 2\nDisjoint: false", isHidden: false, explanation: "30 at index 2, 20 is shared" }
+      ]
+    },
+    {
+      id: 1029,
+      paperId: "collections-paper",
+      number: "Q29",
       type: "coding",
       title: "Student Record Multi-Criteria Sort",
       category: "Comparable & Comparator",
@@ -1217,7 +1480,7 @@ public class Main {
       sampleInput: "4\n103 Aman 85\n101 Riya 92\n102 Aman 85\n104 Kabir 92",
       sampleOutput: "104 Kabir 92\n101 Riya 92\n102 Aman 85\n103 Aman 85",
       constraints: "1 <= N <= 10^4",
-      methodSignature: "class Student + sortStudents(List<Student> list)",
+      methodSignature: "static void sortAndPrint(List<Student> students)",
       prefixCode: `import java.util.*;
 
 class Student {
@@ -1260,14 +1523,102 @@ public class Main {
         }`,
       testcases: [
         { id: 1, input: "4\n103 Aman 85\n101 Riya 92\n102 Aman 85\n104 Kabir 92", expectedOutput: "104 Kabir 92\n101 Riya 92\n102 Aman 85\n103 Aman 85", isHidden: false, explanation: "Tests marks desc, name asc, and roll asc tie-breakers" },
-        { id: 2, input: "3\n3 Zoya 50\n1 Alex 50\n2 Alex 50", expectedOutput: "1 Alex 50\n2 Alex 50\n3 Zoya 50", isHidden: false, explanation: "All marks equal" },
-        { id: 3, input: "2\n10 A 70\n20 B 90", expectedOutput: "20 B 90\n10 A 70", isHidden: false, explanation: "Distinct marks" }
+        { id: 2, input: "3\n3 Zoya 50\n1 Alex 50\n2 Alex 50", expectedOutput: "1 Alex 50\n2 Alex 50\n3 Zoya 50", isHidden: false, explanation: "All marks equal" }
       ]
     },
     {
-      id: 1039,
+      id: 1030,
       paperId: "collections-paper",
-      number: "Q39",
+      number: "Q30",
+      type: "coding",
+      title: "Employee Comparable + Dept Sort",
+      category: "Comparable & Comparator",
+      difficulty: "Hard",
+      marks: 10,
+      tagline: "Tera kaam: Employee mein Comparable<Employee> (by id) aur Comparator (by dept, salary desc) implement karna.",
+      concept: "Implementing Comparable<T> alongside custom Comparator<T>",
+      statement: "Complete `Employee implements Comparable<Employee>`:\n- Natural ordering (`compareTo`): ascending by `id`.\n\nThen in `sortRecords(List<Employee> list)`:\n1. Print `By ID:` followed by each employee's `id:name` sorted using `Collections.sort(list)`.\n2. Print `By Dept:` followed by each employee sorted by `dept` ascending, then `salary` descending, then `id` ascending.",
+      sampleInput: "3\n102 Sara HR 60000\n101 Raj Tech 90000\n103 Amit Tech 95000",
+      sampleOutput: "By ID:\n101:Raj\n102:Sara\n103:Amit\nBy Dept:\n102:HR:60000\n103:Tech:95000\n101:Tech:90000",
+      constraints: "1 <= N <= 10^4",
+      methodSignature: "class Employee implements Comparable<Employee> + sortRecords()",
+      prefixCode: `import java.util.*;`,
+      starterUserCode: `class Employee implements Comparable<Employee> {
+    int id;
+    String name;
+    String dept;
+    int salary;
+
+    Employee(int id, String name, String dept, int salary) {
+        this.id = id;
+        this.name = name;
+        this.dept = dept;
+        this.salary = salary;
+    }
+
+    public int compareTo(Employee other) {
+        // YOUR CODE
+        return 0;
+    }
+}
+
+public class Main {
+    static void sortRecords(List<Employee> list) {
+        // YOUR CODE
+    }`,
+      suffixCode: `    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        if (!sc.hasNextInt()) return;
+        int n = sc.nextInt();
+        List<Employee> list = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            list.add(new Employee(sc.nextInt(), sc.next(), sc.next(), sc.nextInt()));
+        }
+        sortRecords(list);
+    }
+}`,
+      referenceSolution: `class Employee implements Comparable<Employee> {
+    int id;
+    String name;
+    String dept;
+    int salary;
+
+    Employee(int id, String name, String dept, int salary) {
+        this.id = id;
+        this.name = name;
+        this.dept = dept;
+        this.salary = salary;
+    }
+
+    public int compareTo(Employee other) {
+        return Integer.compare(this.id, other.id);
+    }
+}
+
+public class Main {
+    static void sortRecords(List<Employee> list) {
+        Collections.sort(list);
+        System.out.println("By ID:");
+        for (Employee e : list) System.out.println(e.id + ":" + e.name);
+
+        list.sort((a, b) -> {
+            int d = a.dept.compareTo(b.dept);
+            if (d != 0) return d;
+            int s = Integer.compare(b.salary, a.salary);
+            if (s != 0) return s;
+            return Integer.compare(a.id, b.id);
+        });
+        System.out.println("By Dept:");
+        for (Employee e : list) System.out.println(e.id + ":" + e.dept + ":" + e.salary);
+    }`,
+      testcases: [
+        { id: 1, input: "3\n102 Sara HR 60000\n101 Raj Tech 90000\n103 Amit Tech 95000", expectedOutput: "By ID:\n101:Raj\n102:Sara\n103:Amit\nBy Dept:\n102:HR:60000\n103:Tech:95000\n101:Tech:90000", isHidden: false, explanation: "Comparable natural ID sort + Comparator dept/salary sort" }
+      ]
+    },
+    {
+      id: 1031,
+      paperId: "collections-paper",
+      number: "Q31",
       type: "coding",
       title: "Department Unique Skills Index",
       category: "TreeMap",
@@ -1307,14 +1658,13 @@ public class Main {
         }`,
       testcases: [
         { id: 1, input: "6\nBackend Java\nFrontend React\nBackend SQL\nBackend Java\nAI Python\nFrontend CSS", expectedOutput: "AI -> [Python]\nBackend -> [Java, SQL]\nFrontend -> [CSS, React]", isHidden: false, explanation: "Nested TreeMap + TreeSet sorting & deduplication" },
-        { id: 2, input: "3\nCloud AWS\nCloud Docker\nCloud AWS", expectedOutput: "Cloud -> [AWS, Docker]", isHidden: false, explanation: "Single department with duplicate" },
-        { id: 3, input: "2\nQA Selenium\nDevOps K8s", expectedOutput: "DevOps -> [K8s]\nQA -> [Selenium]", isHidden: false, explanation: "Alphabetical department order" }
+        { id: 2, input: "3\nCloud AWS\nCloud Docker\nCloud AWS", expectedOutput: "Cloud -> [AWS, Docker]", isHidden: false, explanation: "Single department with duplicate" }
       ]
     },
     {
-      id: 1040,
+      id: 1032,
       paperId: "collections-paper",
-      number: "Q40",
+      number: "Q32",
       type: "coding",
       title: "E-Commerce Top Customer Analytics",
       category: "HashMap & LinkedHashMap",
@@ -1364,9 +1714,8 @@ public class Main {
             System.out.println(cid + " " + spend.get(cid) + " " + items.get(cid).size());
         }`,
       testcases: [
-        { id: 1, input: "6\nC2 Laptop 500\nC1 Mouse 100\nC2 Mouse 100\nC1 Keyboard 300\nC1 Mouse 200\nC3 Monitor 600", expectedOutput: "C1 600 2\nC2 600 2\nC3 600 1", isHidden: false, explanation: "All spend 600; C1 & C2 have 2 unique items, C1 wins tie alphabetically" },
-        { id: 2, input: "3\nA Pen 10\nB Book 50\nA Pen 20", expectedOutput: "B 50 1\nA 30 1", isHidden: false, explanation: "Spend descending" },
-        { id: 3, input: "4\nU2 X 100\nU1 X 100\nU1 Y 50\nU2 Y 50", expectedOutput: "U1 150 2\nU2 150 2", isHidden: false, explanation: "Full tie resolved alphabetically" }
+        { id: 1, input: "6\nC2 Laptop 500\nC1 Mouse 100\nC2 Mouse 100\nC1 Keyboard 300\nC1 Mouse 200\nC3 Monitor 600", expectedOutput: "C1 600 2\nC2 600 2\nC3 600 1", isHidden: false, explanation: "C1 & C2 tie on 600 & 2 unique items, C1 wins alphabetically" },
+        { id: 2, input: "3\nA Pen 10\nB Book 50\nA Pen 20", expectedOutput: "B 50 1\nA 30 1", isHidden: false, explanation: "Spend descending" }
       ]
     }
   ]

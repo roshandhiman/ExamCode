@@ -24,7 +24,9 @@ function localExecutorPlugin() {
             fs.mkdirSync(tmpDir, { recursive: true });
 
             if (language === 'java') {
-              const match = code.match(/class\s+([A-Za-z0-9_]+)/);
+              const pubMatch = code.match(/public\s+class\s+([A-Za-z0-9_]+)/);
+              const mainMatch = code.match(/class\s+Main\b/) ? ['class Main', 'Main'] : null;
+              const match = pubMatch || mainMatch || code.match(/class\s+([A-Za-z0-9_]+)/);
               const className = match ? match[1] : 'Main';
               const filePath = path.join(tmpDir, `${className}.java`);
               fs.writeFileSync(filePath, code);

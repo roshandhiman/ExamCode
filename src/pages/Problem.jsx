@@ -898,101 +898,96 @@ export default function Problem() {
           }}
         >
           {/* Editor Header Bar */}
-          <div className="editor-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.6rem 1rem', background: '#1c1c1f', borderBottom: '1px solid var(--border-color)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
-              <span style={{ 
-                background: '#2b2b2b', 
-                color: '#ffa116', 
-                padding: '0.2rem 0.6rem', 
-                borderRadius: '4px', 
-                fontSize: '0.8rem', 
+          <div className="editor-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem', padding: '0.5rem 0.75rem', background: '#171b28', borderBottom: '2px solid #090b10' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+              <span className="pixel-font" style={{ 
+                background: '#0d1018', 
+                border: '1px solid var(--accent-primary)',
+                color: 'var(--accent-primary)', 
+                padding: '0.18rem 0.45rem', 
+                fontSize: '0.72rem', 
                 fontWeight: '700',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.3rem'
+                gap: '0.25rem'
               }}>
-                &lt;/&gt; Java
+                &lt;/&gt; JAVA
               </span>
-              <span style={{ 
+              <span className="pixel-font" style={{ 
                 color: 'var(--text-muted)', 
-                fontSize: '0.78rem',
+                fontSize: '0.68rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.3rem'
+                gap: '0.25rem'
               }}>
-                <Lock size={12} color="var(--accent-primary)" /> Boilerplate Locked
+                <Lock size={11} color="var(--accent-primary)" /> Locked
               </span>
-              <span style={{
-                color: '#2ecc71',
-                fontSize: '0.78rem',
-                fontWeight: '600',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.3rem',
-                background: 'rgba(46, 204, 113, 0.1)',
-                padding: '0.15rem 0.5rem',
-                borderRadius: '4px'
+              <span className="pixel-font" style={{
+                color: 'var(--emerald)',
+                fontSize: '0.68rem',
+                fontWeight: '700',
+                background: 'rgba(56, 217, 85, 0.1)',
+                border: '1px solid rgba(56, 217, 85, 0.35)',
+                padding: '0.15rem 0.4rem'
               }}>
-                💾 Auto-Saved
+                SAVED
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <button 
                 className="btn" 
                 onClick={() => setShowMainModal(true)} 
-                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem', color: 'var(--accent-primary)', borderColor: 'rgba(255,161,22,0.4)' }}
+                style={{ padding: '0.28rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-primary)' }}
                 title="View locked main() function"
               >
-                <Eye size={14} /> View Main()
+                <Eye size={13} /> Main()
               </button>
 
               <button 
                 className="btn" 
                 onClick={() => setIsFullscreen(!isFullscreen)} 
-                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem', borderColor: isFullscreen ? 'var(--accent-primary)' : 'var(--border-color)' }}
+                style={{ padding: '0.28rem 0.45rem', fontSize: '0.68rem' }}
                 title="Toggle Fullscreen Editor"
               >
-                {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
               </button>
 
               <button 
                 className="btn" 
                 onClick={() => setIsTextareaMode(!isTextareaMode)} 
-                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                style={{ padding: '0.28rem 0.45rem', fontSize: '0.68rem' }}
                 title="Toggle Simple Textarea / Monaco Editor"
               >
-                {isTextareaMode ? '⚡ Monaco IDE' : '📝 Simple Textarea'}
+                {isTextareaMode ? 'IDE' : 'Text'}
               </button>
 
               <button 
                 className="btn" 
                 onClick={handleCopyCode} 
-                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                style={{ padding: '0.28rem 0.45rem', fontSize: '0.68rem' }}
                 title="Copy Full Code"
               >
-                {copied ? <Check size={14} color="var(--success)" /> : <Copy size={14} />}
-                {copied ? 'Copied!' : 'Copy'}
+                {copied ? <Check size={13} color="var(--success)" /> : <Copy size={13} />}
               </button>
 
               <button 
                 className="btn" 
                 onClick={handleResetCode} 
-                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+                style={{ padding: '0.28rem 0.45rem', fontSize: '0.68rem' }}
                 title="Reset Code Template"
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={13} />
               </button>
 
               <button 
-                className="btn" 
+                className="btn btn-primary" 
                 onClick={handleRun} 
                 disabled={isRunning || isSubmitting}
-                style={{ padding: '0.35rem 0.8rem', fontSize: '0.85rem' }}
+                style={{ padding: '0.32rem 0.65rem', fontSize: '0.72rem' }}
               >
-                {isRunning ? <Loader size={15} className="spinner" /> : <Play size={15} />}
-                Run Code
+                {isRunning ? <Loader size={13} className="spinner" /> : <Play size={13} />}
+                Run
               </button>
 
               <button 
@@ -1000,12 +995,12 @@ export default function Problem() {
                 onClick={handleSubmit} 
                 disabled={isRunning || isSubmitting}
                 style={{ 
-                  padding: '0.35rem 0.9rem',
-                  fontSize: '0.78rem',
+                  padding: '0.32rem 0.7rem',
+                  fontSize: '0.72rem',
                   fontWeight: '700'
                 }}
               >
-                {isSubmitting ? <Loader size={15} className="spinner" /> : <Send size={15} />}
+                {isSubmitting ? <Loader size={13} className="spinner" /> : <Send size={13} />}
                 Submit ({question.marks} XP)
               </button>
             </div>
